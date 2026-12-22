@@ -15,7 +15,7 @@ chroot, no iptables. Everything runs as the Termux app user, with nginx listenin
 | nginx template | `iiab-termux/nginx.conf.template` | Hardened reverse proxy + read-only file shelf |
 | Portal | `iiab-termux/www/portal/` | Search-first offline portal (EVA-UI styled) |
 | Offline maps | `iiab-termux/www/maps/` | MapLibre + PMTiles viewer |
-| Android app build | `build_apk.sh` | Builds `com.iiab.offline` APK (`versionName 2.1`, `versionCode 3`) |
+| Android app build | `build_apk.sh` | Builds `com.iiab.offline` APK (`versionName 2.2`, `versionCode 4`) |
 | Installer helper | `install_apk.sh` | Copies and opens the APK installer on the device |
 | Field guide | `START-HERE.md` | Quick operator and client instructions |
 
@@ -27,7 +27,8 @@ chroot, no iptables. Everything runs as the Termux app user, with nginx listenin
 - **Files at `/files/`**: read-only static shelf served directly by nginx.
 - **Messages at `/messages/`**: short local notes for devices on the same hotspot.
 - **Maps at `/maps/`**: offline vector maps from local PMTiles in `data/maps`.
-- **Android app**: native top bar (`Home Search Wiki Files Maps Msgs Comms ⚙`),
+- **Android app**: EVA-UI native shell (uppercase tracked tabs `HOME SEARCH WIKI FILES MAPS MSGS COMMS ⚙`
+  with amber active marker, hairline rules, EVA-styled settings dialog and adaptive amber-on-zinc launcher icon),
   configurable server URL, PDF external-viewer handling.
 - **Security hardening**:
   - private-network allowlist only (no public exposure),

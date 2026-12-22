@@ -1,6 +1,6 @@
 /* Offline shell for the IIAB portal and home-screen app.
    Cache only the static shell; never cache live status or content. */
-var CACHE = 'iiab-shell-v3';
+var CACHE = 'iiab-shell-v4';
 var ASSETS = [
   './', './index.html', './library.html', './comms.html', './telecom.html',
   './electronics.html', './quickref.html', './files.html', './icon.svg', './icon-192.png',

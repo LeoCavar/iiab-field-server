@@ -22,7 +22,7 @@ This phone runs a small, curated offline library for field communications, telec
 
 ## 3. IIAB Offline app
 
-The home-screen app (`com.iiab.offline`) opens this portal with one-tap buttons for Home, Search, Wiki, Files, Maps, Messages, Comms, Quick Ref and Settings.
+The home-screen app (`com.iiab.offline`, v2.2) opens this portal with a native EVA-UI top bar: HOME, SEARCH, WIKI, FILES, MAPS, MSGS, COMMS and the settings gear ⚙. Quick Ref and the other field guides are linked from the portal home page and catalog.
 
 - On the **host phone**, the default address `http://127.0.0.1:8080/` works.
 - On **client phones**, open **⚙ Settings** in the app and enter the host phone's hotspot address (for example `http://172.21.42.117:8080/` — use the address actually shown on the host).

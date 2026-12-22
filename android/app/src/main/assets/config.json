@@ -1,0 +1,21 @@
+{
+  "appName": "IIAB FIELD",
+  "nodeLabel": "NODE 01 / OFFLINE FIELD SERVER",
+  "defaultServer": "http://127.0.0.1:8080/",
+  "nav": [
+    { "id": "home",   "label": "HOME",   "path": "index.html",               "remote": false },
+    { "id": "search", "label": "SEARCH", "path": "index.html?focus=search", "remote": false },
+    { "id": "wiki",   "label": "WIKI",   "path": "/wiki/",                  "remote": true },
+    { "id": "files",  "label": "FILES",  "path": "/files/",                 "remote": true },
+    { "id": "maps",   "label": "MAPS",   "path": "/maps/",                  "remote": true },
+    { "id": "msgs",   "label": "MSGS",   "path": "/messages/",              "remote": true },
+    { "id": "comms",  "label": "COMMS",  "path": "/comms.html",             "remote": false }
+  ],
+  "modules": [
+    { "id": "portal",   "name": "Portal & Search", "enabled": true, "description": "Bundled offline guides, catalog search and quick reference." },
+    { "id": "wiki",     "name": "Kiwix Library",   "enabled": true, "description": "ZIM full-text search collections at /wiki/." },
+    { "id": "files",    "name": "Read-only Shelf", "enabled": true, "description": "Curated PDFs, RFCs and manuals at /files/." },
+    { "id": "maps",     "name": "Offline Maps",    "enabled": true, "description": "PMTiles vector maps at /maps/." },
+    { "id": "messages", "name": "Local Board",     "enabled": true, "description": "Short hotspot notes at /messages/." }
+  ]
+}

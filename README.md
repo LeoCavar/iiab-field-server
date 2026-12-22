@@ -13,10 +13,11 @@ chroot, no iptables. Everything runs as the Termux app user, with nginx listenin
 | Supervisor | `iiab-termux/supervisor.py` | Runs nginx, Kiwix and the message board; rebuilds indexes and `status.json` |
 | Message board | `iiab-termux/message_board.py` | Small local text board on loopback `:8083` |
 | nginx template | `iiab-termux/nginx.conf.template` | Hardened reverse proxy + read-only file shelf |
-| Portal | `iiab-termux/www/portal/` | Search-first offline portal (EVA-UI styled) |
+| Portal | `iiab-termux/www/portal/` | Search-first offline portal (EVA-UI styled, animated) |
 | Offline maps | `iiab-termux/www/maps/` | MapLibre + PMTiles viewer |
-| Android app build | `build_apk.sh` | Builds `com.iiab.offline` APK (`versionName 2.2`, `versionCode 4`) |
-| Installer helper | `install_apk.sh` | Copies and opens the APK installer on the device |
+| Android app | `android/` | **Kotlin + Jetpack Compose** app (`com.iiab.offline`, v3.0.0) |
+| App build script | `build_apk.sh` | Gradle wrapper build (`:app:assembleRelease`) |
+| Installer helper | `install_apk.sh` | Opens the APK installer on the device |
 | Field guide | `START-HERE.md` | Quick operator and client instructions |
 
 ## Features
@@ -27,9 +28,28 @@ chroot, no iptables. Everything runs as the Termux app user, with nginx listenin
 - **Files at `/files/`**: read-only static shelf served directly by nginx.
 - **Messages at `/messages/`**: short local notes for devices on the same hotspot.
 - **Maps at `/maps/`**: offline vector maps from local PMTiles in `data/maps`.
-- **Android app**: EVA-UI native shell (uppercase tracked tabs `HOME SEARCH WIKI FILES MAPS MSGS COMMS ⚙`
-  with amber active marker, hairline rules, EVA-styled settings dialog and adaptive amber-on-zinc launcher icon),
-  configurable server URL, PDF external-viewer handling.
+- **Android app (v3.0.0, Kotlin/Compose)**:
+  - native Compose shell with animated EVA-UI chrome: animated grid/glow backdrop,
+    shimmering hairline, amber online pulse, animated active-tab marker, live load bar;
+  - bundled portal assets load instantly offline; live `/status.json` and `/catalog.json`
+    replace the offline snapshot as soon as the server answers;
+  - **out-of-the-box discovery**: on launch it probes `127.0.0.1:8080`, the active
+    network gateway and private LAN addresses, then remembers the working server;
+  - direct tabs `HOME SEARCH WIKI FILES MAPS MSGS COMMS`, EVA settings dialog with
+    auto-scan, localhost shortcut, live node status and module registry;
+  - PDF links open in the device's external viewer/browser; all other external URLs are
+    blocked (offline-server only);
+  - graceful local mode: curated guides stay usable with no server; remote modules show
+    an EVA "module offline" panel with retry / settings / return-to-home;
+  - adaptive amber-on-zinc launcher icon, embedded Host Grotesk font, ~6 MB release APK,
+    sub-second warm/cold start on the field phone.
+- **Extensibility baked in** (`android/app/src/main/assets/config.json`):
+  - the header title, node label, default server, navigation tabs and module registry are
+    data-driven — add a `nav` entry (`id`, `label`, `path`, `remote`) or a `modules` row
+    without changing Kotlin code;
+  - portal pages are shared with the Gradle build directly from
+    `iiab-termux/www/portal/` (no copy step). Inside the app (`IIAB/3.0` user agent) the
+    portal detects the native shell and hides its duplicate header.
 - **Security hardening**:
   - private-network allowlist only (no public exposure),
   - per-IP request/connection rate limits,
@@ -69,21 +89,56 @@ Hotspot notes:
 
 ## Building the Android app
 
-The build script expects an Android build toolchain (`aapt`, `javac`, `d8`,
-`apksigner`, `android.jar`, `openssl`) in Termux and writes:
+The app is a standard Gradle project in `android/`:
 
-- `~/iiab-offline.apk`
-- `/sdcard/iiab-offline.apk`
-- `/sdcard/Download/iiab-offline.apk`
+- Kotlin 1.9.24, Jetpack Compose (BOM 2024.06.00), Material 3, AndroidX WebKit
+  (`WebViewAssetLoader`), AGP 8.5.2, Gradle 8.7, `minSdk 21`, `targetSdk 34`.
+- Requirements on the build machine: JDK 17 (`JAVA_HOME`) and Android SDK platform 34
+  + build-tools 34.0.0 (`ANDROID_HOME`).
 
 ```bash
-bash build_apk.sh
-bash install_apk.sh
+export JAVA_HOME=/path/to/jdk-17
+export ANDROID_HOME=/path/to/android-sdk
+./build_apk.sh            # -> android/app/build/outputs/apk/release/app-release.apk
+./build_apk.sh --install  # build, then adb install -r over USB
 ```
 
-The script creates `build/keystore.p12` on first run if none exists. **Do not commit
-the generated keystore or signing keys** — keep the phone's keystore to be able to
-sign in-place updates of the installed app.
+Signing: create `android/keystore.properties` (gitignored):
+
+```properties
+storeFile=keystore.p12
+storePassword=...
+keyAlias=iiab
+keyPassword=...
+```
+
+Place the existing `keystore.p12` beside it. **Do not commit the keystore or
+passwords** — the field phone's original key is kept in Termux at
+`$PREFIX/share/iiab-app/build/keystore.p12`; use that same key to sign in-place
+updates (`versionCode` must increase). Without `keystore.properties` the release build
+falls back to debug signing.
+
+Portal changes under `iiab-termux/www/portal/` are picked up automatically by the next
+APK build (the Gradle asset source set includes that folder). On the phone, re-run
+`iiab-termux install` or copy the portal directory into
+`$PREFIX/share/iiab-termux/www/portal/` and bump `CACHE` in `sw.js` when CSS/JS changes.
+
+### Project layout (Android app)
+
+```
+android/app/src/main/
+  java/com/iiab/offline/
+    MainActivity.kt        # Compose host activity
+    AppConfig.kt           # config.json loader + server URL normalization
+    ServerProbe.kt         # /status.json probe and LAN/gateway auto-discovery
+    ui/Theme.kt            # EVA-UI tokens (zinc/amber, zero radius, Host Grotesk)
+    ui/IiabApp.kt          # shell, header, tabs, banners, offline panel, settings
+    ui/WebViewHost.kt      # asset loader, remote routing, PDF handoff, JS bridge
+  assets/config.json       # data-driven nav + module registry
+  assets/catalog.json      # bundled offline catalog snapshot
+  res/font/host_grotesk.ttf
+  res/mipmap-*             # adaptive amber layers icon
+```
 
 ## Repository content policy
 
@@ -91,8 +146,8 @@ This repo contains source, portal assets and build scripts only. Excluded from G
 
 - ZIM archives, PDFs/guides, map PMTiles and other `iiab-data` content,
 - runtime-generated `catalog.json`, logs, caches and PID files,
-- APKs, signing keystores/keys (`*.p12`, `*.pem`, `*.apk`),
-- local server state (`~/.iiab-termux`).
+- APKs, signing keystores/keys (`*.p12`, `*.pem`, `*.apk`), `keystore.properties`,
+- local server state (`~/.iiab-termux`), Gradle build caches.
 
 ## License / use
 

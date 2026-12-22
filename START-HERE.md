@@ -22,10 +22,12 @@ This phone runs a small, curated offline library for field communications, telec
 
 ## 3. IIAB Offline app
 
-The home-screen app (`com.iiab.offline`, v2.2) opens this portal with a native EVA-UI top bar: HOME, SEARCH, WIKI, FILES, MAPS, MSGS, COMMS and the settings gear ⚙. Quick Ref and the other field guides are linked from the portal home page and catalog.
+The home-screen app (`com.iiab.offline`, v3.0.0 — Kotlin + Jetpack Compose) opens this portal with a flashier native EVA-UI shell: animated amber/zinc chrome, native tabs **HOME, SEARCH, WIKI, FILES, MAPS, MSGS, COMMS**, and a live status pill (tap it for **Settings**). The bundled guides, search and catalog work immediately even with no server; Wiki, Files, Maps and Messages connect to the field server.
 
-- On the **host phone**, the default address `http://127.0.0.1:8080/` works.
-- On **client phones**, open **⚙ Settings** in the app and enter the host phone's hotspot address (for example `http://172.21.42.117:8080/` — use the address actually shown on the host).
+- **First launch is automatic.** The app probes `127.0.0.1:8080`, the Wi-Fi gateway and private LAN addresses, then remembers the working server. On the **host phone**, it links to `http://127.0.0.1:8080/` by itself.
+- On **client phones**, join **IIAB-Field** first; if auto-discovery does not find the host, tap the status pill (**LINK ONLINE / LOCAL MODE**), enter the host's hotspot address (for example `http://172.21.42.117:8080/` — use the address actually shown on the host), or tap **AUTO**, then **SAVE & CONNECT**.
+- If the server is unreachable, bundled guides stay usable in **LOCAL MODE**; remote tabs show a **MODULE / OFFLINE** panel with **RETRY LINK**, **SETTINGS** and **RETURN TO LOCAL HOME**.
+- PDFs open in the device's PDF viewer or browser. Quick Ref and the other field guides are linked from the portal home page and catalog.
 
 ## 4. Host phone notes
 

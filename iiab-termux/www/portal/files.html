@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>IIAB · Read-only Files</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/eva-ui.css">
+</head>
+<body class="eu-shell" data-theme="modern">
+<header class="eu-top">
+  <div class="eu-topin">
+    <a class="eu-brand" href="/" aria-label="IIAB Field Server home">
+      <img src="/icon.svg" alt=""><span>IIAB Field</span><small>// node 01</small>
+    </a>
+    <nav class="eu-nav" aria-label="Quick navigation">
+      <a href="/">Home</a>
+      <a href="/wiki/">Wiki</a>
+      <a href="/files/" aria-current="page">Files</a>
+      <a href="/maps/">Maps</a>
+      <a href="/messages/">Messages</a>
+      <a href="/comms.html">Comms</a>
+      <a href="/telecom.html">Telecom</a>
+      <a href="/electronics.html">Electronics</a>
+      <a href="/quickref.html">Quick Ref</a>
+    </nav>
+  </div>
+</header>
+
+<main class="eu-wrap eu-wrap-narrow">
+  <p class="eu-eyebrow">Read-only shelf</p>
+  <h1 class="eu-h1 eu-h1-page">Files</h1>
+  <p class="eu-lead">Every PDF, RFC and field document stored on this phone. Tap a title to open it; on the IIAB app, PDFs open in your device's PDF viewer or browser.</p>
+  <div class="eu-toolbar" aria-label="Shelves">
+    <a href="/library.html">Full catalog</a>
+    <a href="/files/comms/">Folder: comms</a>
+    <a href="/files/networking/">Folder: networking</a>
+    <a href="/files/electronics/">Folder: electronics</a>
+    <a href="/files/books/">Folder: books</a>
+  </div>
+  <input class="eu-input eu-mb" id="q" type="search" placeholder="Filter files by title, topic or path…" aria-label="Filter files" autocomplete="off" spellcheck="false">
+  <div id="list"></div>
+  <div class="eu-empty" id="empty">No files match that search.</div>
+</main>
+
+<script>
+(function(){
+  var q=document.getElementById('q'), list=document.getElementById('list'), empty=document.getElementById('empty'), catalog=null;
+  var FILE_TYPES={pdf:1,rfc:1,guide:1,file:1,txt:1,md:1};
+  function esc(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML;}
+  function fmtSize(n){
+    if(!n) return '';
+    if(n<1024) return n+' B';
+    var u=['KB','MB','GB','TB'], i=0; n/=1024;
+    while(n>=1024&&i<u.length-1){n/=1024;i++;}
+    return (n>=10?Math.round(n):Math.round(n*10)/10)+' '+u[i];
+  }
+  function render(term){
+    if(!catalog) return;
+    term=(term||'').trim().toLowerCase();
+    var terms=term.split(/\s+/).filter(Boolean), cats=catalog.categories||[], items=catalog.items||[], any=false, html='';
+    cats.forEach(function(c){
+      var rows=items.filter(function(it){
+        if(it.category!==c.id) return false;
+        if(!FILE_TYPES[(it.type||'').toLowerCase()]) return false;
+        if(!terms.length) return true;
+        var h=[it.title,it.desc,it.url,it.category,(it.tags||[]).join(' '),it.type].join(' ').toLowerCase();
+        return terms.every(function(t){return h.indexOf(t)>-1;});
+      });
+      if(!rows.length) return;
+      any=true;
+      html+='<h2 class="eu-list-title">'+esc(c.name)+' <span style="color:var(--dim)">· '+rows.length+'</span></h2>';
+      rows.forEach(function(it){
+        var path=(it.url||'').replace(/^\/files\//,'');
+        var meta='<span class="eu-badge t">'+esc((it.type||'file').toUpperCase())+'</span>';
+        if(it.size) meta+='<span>'+esc(fmtSize(it.size))+'</span>';
+        html+='<a class="eu-row" href="'+esc(it.url||'/files/')+'"><div class="main"><div class="title">'+esc(it.title)+'</div>'+
+          '<div class="path">'+esc(path)+'</div><div class="desc">'+esc(it.desc||'')+'</div></div>'+
+          '<div class="meta">'+meta+'</div></a>';
+      });
+    });
+    list.innerHTML=html; empty.style.display=(!any)?'block':'none';
+  }
+  fetch('/catalog.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(data){catalog=data;render(q.value);})
+    .catch(function(){list.innerHTML='<div class="eu-empty" style="display:block">Catalog unavailable. <a href="/">Return to home</a> or open the <a href="/files/comms/">raw folder index</a>.</div>';});
+  q.addEventListener('input',function(){render(q.value);});
+})();
+</script>
+</body>
+</html>

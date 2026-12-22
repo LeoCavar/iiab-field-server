@@ -1,0 +1,31 @@
+# Python / runtime caches
+__pycache__/
+*.py[cod]
+*.log
+*.pid
+
+# Generated at runtime by supervisor.py
+iiab-termux/www/portal/catalog.json
+
+# Android build outputs and signing material
+*.apk
+*.apk.idsig
+*.p12
+*.pem
+*.jks
+*.keystore
+build/
+classes/
+gen/
+
+# Local content / data (never commit offline library payloads)
+iiab-data/
+/data/
+*.zim
+*.pmtiles
+*.mbtiles
+
+# Local environment
+.env
+*.local
+.DS_Store

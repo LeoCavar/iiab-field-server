@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>IIAB · Field Quick Reference &amp; Manual</title>
+<link rel="stylesheet" href="assets/eva-ui.css">
+</head>
+<body class="eu-shell" data-theme="modern">
+<div class="wrap">
+<a class="back" href="./">← Field Server</a>
+<nav class="toplinks" aria-label="Field guides">
+  <a href="comms.html">Comms</a><a href="telecom.html">Telecom &amp; Networking</a><a href="electronics.html">Electronics &amp; Power</a><a href="quickref.html">Quick Reference</a>
+</nav>
+<h1>Field Quick Reference &amp; Manual</h1>
+<p class="lead">Cheat sheets for the first ten minutes, medical and water basics, radio and networking, electronics formulas, and this hotspot's own operating notes.</p>
+<div class="toc" aria-label="On this page">
+  <a href="#first-ten">First ten minutes</a><a href="#hotspot">Hotspot &amp; server</a><a href="#medical">Medical</a><a href="#water">Water &amp; fire</a><a href="#radio">Radio</a><a href="#network">Networking</a><a href="#electronics">Electronics</a><a href="#notes">Local notes</a><a href="#security">Security</a>
+</div>
+
+<h2 id="first-ten">First ten minutes</h2>
+<div class="card">
+<ol>
+<li><b>Make yourself and others safe.</b> Move away from fire, traffic, unstable structures, gas or live cables. Do not become a second casualty.</li>
+<li><b>Check for danger, then responsiveness and breathing.</b> Call for help early. In the EU/Croatia call <b>112</b>; give location, what happened, number of people and a callback number.</li>
+<li><b>Stop bleeding and keep people warm.</b> Direct pressure on bleeding, blankets/insulation against cold, and calm reassurance.</li>
+<li><b>Count people and agree who is in charge.</b> Write down names, injuries, last known locations and who is doing what.</li>
+<li><b>Water and light.</b> Secure drinking water first; assume tap water may be unsafe. Use a headlamp/torch with spare batteries and avoid open flames indoors.</li>
+<li><b>Communicate.</b> Try phones first, then local hotspot (<b>IIAB-Field</b>) and message board, then radio/mesh plans. Keep messages short and send check-ins at agreed times.</li>
+<li><b>Do not spread rumours.</b> Record facts: time, source, location, what was observed.</li>
+</ol>
+</div>
+
+<h2 id="hotspot">Hotspot, server and app</h2>
+<div class="card">
+<ul>
+<li><b>Wi-Fi network:</b> <code>IIAB-Field</code> (WPA2/WPA3-Personal). The password is held with the operator and is not printed in this portal.</li>
+<li><b>Open the portal:</b> after joining, browse to <code>http://&lt;hotspot-ip&gt;:8080/</code>. The host phone shows the current hotspot IP in the system status panel on the home page and in <code>iiab-termux status</code>.</li>
+<li><b>Host phone only:</b> <code>http://127.0.0.1:8080/</code> works because the server runs on this phone. Client phones must use the hotspot/LAN IP instead of 127.0.0.1.</li>
+<li><b>IIAB Offline app:</b> the host phone uses the default local address; for a client phone, open the <b>⚙</b> button in the app, enter the hotspot server address (e.g. <code>http://172.21.42.117:8080/</code>; use the address actually shown on the host) and save. Buttons: Home, Search, Wiki, Files, Maps, Messages, Comms, Quick Ref, ⚙.</li>
+<li><b>If the hotspot turns itself off:</b> on Android, AP+STA (hotspot while connected to another Wi-Fi) can make hostapd stop after about a minute. Turn off phone Wi-Fi (and mobile data if not needed), then switch Airplane mode off and re-enable the hotspot from Android settings. Keep the phone plugged in / charging.</li>
+<li><b>Host commands</b> (Termux): <code>iiab-termux status</code>, <code>iiab-termux start</code>, <code>iiab-termux stop</code>, <code>iiab-termux restart</code>, <code>iiab-termux hotspot</code> (opens Android hotspot settings), <code>iiab-termux logs</code>.</li>
+<li><b>Boot:</b> Termux:Boot runs <code>~/.termux/boot/start</code> at boot, which starts the server and acquires a wake lock. Android's hotspot still has to be enabled manually unless an automation app/root is available.</li>
+<li><b>Services:</b> portal/nginx on 8080, Kiwix wiki search on 8081 (behind <code>/wiki/</code>), message board on 8083 (behind <code>/messages/</code>). Files are served read-only by nginx directly from <code>/sdcard/iiab-data/files</code> at <code>/files/</code> (no separate file manager daemon).</li>
+<li><b>Content location:</b> <code>/sdcard/iiab-data/{zim,files,maps}</code>. Add curated files there; the catalog and Kiwix library rebuild automatically within ~20 seconds.</li>
+</ul>
+</div>
+
+<h2 id="medical">Medical quick reference</h2>
+<div class="card">
+<p class="note">This is a memory aid, not a substitute for training or professional care. Call emergency services as soon as possible and follow local dispatcher instructions.</p>
+<table>
+<thead><tr><th>Situation</th><th>Immediate action</th></tr></thead>
+<tbody>
+<tr><td>Not breathing / cardiac arrest</td><td>Call 112, start chest compressions hard and fast in the centre of the chest (100–120/min, about 5–6 cm deep), 30 compressions : 2 rescue breaths if trained and willing; use an AED as soon as available and follow its voice prompts. Minimise interruptions.</td></tr>
+<tr><td>Severe bleeding</td><td>Apply firm direct pressure with a clean dressing/cloth; do not remove soaked dressing — add more on top. For life-threatening limb bleeding uncontrolled by pressure, use a tourniquet high and tight and note the time.</td></tr>
+<tr><td>Burns</td><td>Cool with clean cool running water for ~20 minutes; remove jewellery/loose clothing not stuck to skin; cover loosely with cling film/clean non-fluffy dressing. No ice, no butter/ointments. Seek help for large, deep, face/hands/joint or electrical/chemical burns.</td></tr>
+<tr><td>Choking (adult)</td><td>Encourage coughing; if unable to breathe/cough, give up to 5 back blows, then up to 5 abdominal thrusts; repeat and call 112 if not cleared.</td></tr>
+<tr><td>Shock</td><td>Lie flat, keep warm, raise legs if no injury/spinal concern and breathing allows, call 112; do not give food or drink.</td></tr>
+<tr><td>Hypothermia</td><td>Move to shelter, remove wet clothing, insulate including head and neck, warm gradually with blankets/body heat; no alcohol, no vigorous rubbing, handle gently. Severe cases need urgent help.</td></tr>
+<tr><td>Heat exhaustion / stroke</td><td>Cool rapidly: shade, remove excess clothing, wet skin/fan, cool packs to neck/armpits/groin. Confusion, collapse or very hot skin = emergency.</td></tr>
+<tr><td>Fracture/sprain</td><td>Immobilise and support; RICE (rest, ice, compression, elevation) for sprains; check circulation and sensation beyond the injury; seek help for deformity, open fracture or loss of function.</td></tr>
+<tr><td>Poisoning</td><td>Call 112/poison control; do not induce vomiting unless instructed; bring packaging/photo of substance.</td></tr>
+</tbody>
+</table>
+<p class="note">EU emergency number: <b>112</b>. Croatia: police 192, fire 193, ambulance 194, sea/search-and-rescue 195, road assistance 1987 (verify locally; 112 covers all).</p>
+</div>
+
+<h2 id="water">Water, sanitation and fire</h2>
+<div class="card">
+<ul>
+<li><b>Rule of threes:</b> roughly 3 minutes without air, 3 hours in extreme cold/heat, 3 days without water, 3 weeks without food. Plan water first.</li>
+<li><b>Boiling is the most reliable disinfection:</b> bring to a rolling boil for 1 minute (3 minutes above ~2000 m). Let it cool covered; do not add ice unless made from safe water.</li>
+<li><b>Cloudy water:</b> filter through clean cloth/sand filter or let settle, then boil or disinfect. Disinfection works poorly in turbid water.</li>
+<li><b>Chemical disinfection:</b> use unscented household bleach (5–6% sodium hypochlorite) or water purification tablets following their label. General emergency guide: 2 drops bleach per litre of clear water (4 drops if cloudy), wait 30 minutes; verify with the EPA guide on this phone. Never use scented, colour-safe or additive-containing bleach.</li>
+<li><b>Storage:</b> clean, food-grade containers with lids; keep cool and dark; use within a few days unless properly treated. Do not drink water that smells of fuel/chemicals.</li>
+<li><b>Sanitation:</b> separate latrine away from water sources and uphill/downstream checks; wash hands with soap/ash; bury waste; keep food covered.</li>
+<li><b>Fire:</b> use a stove/lantern safely with ventilation; keep extinguisher/water/sand nearby; never burn charcoal indoors (carbon monoxide). Have two ignition methods and dry tinder.</li>
+</ul>
+<p><a href="files/books/survival/EPA-Emergency-Water-Disinfection.pdf">EPA Emergency Water Disinfection (PDF) →</a> &nbsp; <a href="files/books/survival/FEMA-Are-You-Ready.pdf">FEMA Are You Ready? (PDF) →</a></p>
+</div>
+
+<h2 id="radio">Radio quick reference</h2>
+<div class="card">
+<ul>
+<li><b>PMR446 (Europe/Croatia):</b> 16 channels, 446.00625 MHz + (channel − 1) × 0.0125 MHz, max 0.5 W ERP, licence-free handhelds. Agree a channel before separating; sub-channels/CTCSS vary by radio.</li>
+<li><b>CB (CEPT):</b> 40 channels, 26.965–27.405 MHz, 4 W AM/FM (check local rules). Channel 9 is often emergency/trucker in some countries; do not assume across borders.</li>
+<li><b>Amateur bands (ITU Region 1/Europe):</b> 2 m ≈ 144–146 MHz, 70 cm ≈ 430–440 MHz. Licence required. Repeater: know output frequency, shift/offset, tone.</li>
+<li><b>Meshtastic/LoRa:</b> match region (e.g. EU_433 or EU_868), channel name and preset on all devices; higher spreading gives longer range and slower messages. Place nodes high and keep them charged.</li>
+<li><b>Phonetic alphabet:</b> Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu.</li>
+<li><b>MAYDAY:</b> “MAYDAY, MAYDAY, MAYDAY — [station/call sign] — [location] — [nature of emergency] — [people] — OVER.” Use only for immediate danger to life/property.</li>
+<li><b>PAN-PAN:</b> urgent but not immediate danger.</li>
+<li><b>Pro-words:</b> ROGER = received; WILCO = will comply; OVER = reply expected; OUT = end of transmission; STANDBY = wait; SAY AGAIN = repeat; BREAK = pause between parts; AFFIRM = yes; NEGATIVE = no.</li>
+<li><b>Antenna rule:</b> height and clear line of sight matter most; match polarization; keep coax short and dry; never transmit without an antenna connected.</li>
+<li><b>Fallback plan:</b> primary channel, backup channel, check-in times, who relays, who has power. Write it on paper.</li>
+</ul>
+<p><a href="comms.html">Full Communications Field Guide →</a></p>
+</div>
+
+<h2 id="network">Networking quick reference</h2>
+<div class="card">
+<table>
+<thead><tr><th>Item</th><th>Value / action</th></tr></thead>
+<tbody>
+<tr><td>Private IPv4</td><td>10.0.0.0/8 · 172.16.0.0/12 · 192.168.0.0/16 · 100.64.0.0/10 (CGNAT/Tailscale)</td></tr>
+<tr><td>Loopback / APIPA</td><td>127.0.0.0/8 = this device · 169.254.0.0/16 = link-local / DHCP failed</td></tr>
+<tr><td>Subnet masks</td><td>/24 = 254 hosts · /25 = 126 · /26 = 62 · /30 = 2 (point-to-point)</td></tr>
+<tr><td>Ports</td><td>53 DNS · 67/68 DHCP · 80 HTTP · 443 HTTPS · 22 SSH · 123 NTP · 5060/5061 SIP · 8080 alt-HTTP · 8083 local message board backend</td></tr>
+<tr><td>Layers</td><td>Link (cable/Wi-Fi) → IP → gateway → DNS → port → application</td></tr>
+<tr><td>If IP works, name fails</td><td>DNS problem; try another DNS server or use the IP directly.</td></tr>
+<tr><td>If Wi-Fi fails</td><td>Check SSID/password, DHCP pool, radio interference, AP+STA hotspot conflict, signal strength.</td></tr>
+</tbody>
+</table>
+<p><a href="telecom.html">Full Telecom &amp; Networking Field Guide →</a></p>
+</div>
+
+<h2 id="electronics">Electronics quick formulas</h2>
+<div class="card">
+<table>
+<thead><tr><th>Formula</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>V = I × R</td><td>Ohm's law (volts, amps, ohms)</td></tr>
+<tr><td>P = V × I = I²R = V²/R</td><td>Electrical power in watts</td></tr>
+<tr><td>R series / parallel</td><td>R = R1 + R2 + … · 1/R = 1/R1 + 1/R2 + …</td></tr>
+<tr><td>Vout = Vin × R2/(R1+R2)</td><td>Unloaded voltage divider (sensing only)</td></tr>
+<tr><td>λ(m) = 300 / f(MHz)</td><td>Wavelength for antennas</td></tr>
+<tr><td>Wh = W × h</td><td>Energy; battery Ah × V ≈ Wh nominal</td></tr>
+<tr><td>12 V lead-acid</td><td>~12.7 V full, ~50% at ~12.2 V, ~11.8 V low under light load</td></tr>
+</tbody>
+</table>
+<ul>
+<li><b>Resistor bands:</b> black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, grey 8, white 9; gold ±5%, silver ±10%.</li>
+<li><b>Safety:</b> fuse at the battery positive; discharge capacitors before touching; LiFePO4/Li-ion need BMS and correct charger; mains work needs proper isolation.</li>
+<li><b>Soldering:</b> heat pad and lead, feed solder, shiny cone; 320–370 °C depending on solder; ventilate.</li>
+</ul>
+<p><a href="electronics.html">Full Electronics &amp; Power Field Guide →</a></p>
+</div>
+
+<h2 id="notes">Local notes</h2>
+<div class="card">
+<p>Type notes for this phone/browser here (channels, call signs, meeting points, IP plan, passwords hint — do not store important secrets on a shared device). Notes are saved in this browser's local storage on this device only.</p>
+<textarea id="notes" placeholder="Example:&#10;Hotspot SSID: IIAB-Field&#10;Meeting point: ...&#10;Comms check-in: 08:00 / 20:00&#10;PMR channel: ...&#10;Node names / IP plan: ..." aria-label="Local field notes"></textarea>
+<div class="row">
+  <button type="button" id="save">Save notes</button>
+  <button type="button" class="alt" id="clear">Clear</button>
+  <span id="saved" role="status"></span>
+</div>
+<p class="note">Notes stay in this browser/WebView on this device. Use the IIAB Offline app on the same phone to keep them handy.</p>
+</div>
+
+<h2 id="security">Security and responsible use</h2>
+<div class="card">
+<ul>
+<li><b>Local only:</b> this server accepts requests only from private/LAN/hotspot/Tailscale address ranges. It is not reachable from the public internet.</li>
+<li><b>Read-only library:</b> the file browser is exposed read-only through the portal; adding or changing files requires physical access to the host phone.</li>
+<li><b>Rate limits:</b> requests and message posts are rate-limited per client to blunt scanners and spam floods. If you see “429”, wait and retry.</li>
+<li><b>Message board:</b> short messages only, sized and rate-limited, no accounts and no external scripts. Treat it as public to everyone on the hotspot — never post personal data, passwords or sensitive plans.</li>
+<li><b>No tracking:</b> no external fonts, analytics or CDN calls; pages and content are served entirely from this phone.</li>
+<li><b>Legal:</b> use radio services only as your licence/regulations allow, and respect privacy laws when receiving or sharing communications.</li>
+</ul>
+</div>
+
+<p class="note">IIAB Field Server · curated offline library · <a href="./" style="color:var(--accent)">Back to search</a></p>
+</div>
+<script>
+(function(){
+  var notes=document.getElementById('notes'), saved=document.getElementById('saved');
+  var KEY='iiab-field-notes';
+  try{notes.value=localStorage.getItem(KEY)||'';}catch(e){}
+  function save(){try{localStorage.setItem(KEY,notes.value);saved.textContent='Saved '+new Date().toLocaleTimeString();}catch(e){saved.textContent='Storage unavailable';}}
+  document.getElementById('save').addEventListener('click',save);
+  document.getElementById('clear').addEventListener('click',function(){
+    notes.value=''; try{localStorage.removeItem(KEY);}catch(e){} saved.textContent='Cleared';
+  });
+  notes.addEventListener('input',function(){saved.textContent='Unsaved changes';});
+})();
+</script>
+</body>
+</html>

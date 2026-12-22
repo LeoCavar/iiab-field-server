@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>IIAB :: MAP TERMINAL</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map" aria-label="Map"></div>
+
+<header id="topbar">
+  <a id="back" href="../" title="Back to portal" aria-label="Back to portal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </a>
+  <div id="titles">
+    <div id="map-title">Offline Maps</div>
+    <div id="map-sub">Vector maps served from this device</div>
+  </div>
+  <select id="map-select" aria-label="Choose a map" hidden></select>
+</header>
+
+<div id="loading" hidden><span class="spinner"></span><span>Loading map&hellip;</span></div>
+
+<div id="empty" hidden>
+  <div class="empty-card">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 4-6 3v13l6-3 6 3 6-3V4l-6 3-6-3Z"/>
+      <path d="M9 4v13"/><path d="M15 7v13"/>
+    </svg>
+    <h2>No maps installed</h2>
+    <p>Copy <code>*.pmtiles</code> archives into:</p>
+    <p><code>/sdcard/iiab-data/maps/</code></p>
+    <p class="hint">The viewer refreshes automatically within about 20 seconds.</p>
+    <a href="../">Back to the portal</a>
+  </div>
+</div>
+
+<div id="error" hidden></div>
+<div id="diag">initialising…</div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/pmtiles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

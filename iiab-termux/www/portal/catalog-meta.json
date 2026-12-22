@@ -1,0 +1,766 @@
+{
+  "categories": [
+    {
+      "id": "comms",
+      "name": "Field & Emergency Comms",
+      "blurb": "Mesh radio, antennas, repeaters, radio procedures and local messaging.",
+      "guide": "/comms.html"
+    },
+    {
+      "id": "networking",
+      "name": "Telecom & Networking",
+      "blurb": "IP, routing, DNS, Wi-Fi, mesh, VoIP/SIP/PBX and radio fundamentals.",
+      "guide": "/telecom.html"
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics & Power",
+      "blurb": "Circuits, repair, soldering, solar and batteries, microcontrollers and SDR.",
+      "guide": "/electronics.html"
+    },
+    {
+      "id": "field",
+      "name": "Field Manuals & Medical",
+      "blurb": "Quick reference, first aid, water, survival, food and offline maps.",
+      "guide": "/quickref.html"
+    }
+  ],
+  "builtin": [
+    {
+      "id": "comms-guide",
+      "title": "Communications Field Guide",
+      "category": "comms",
+      "type": "guide",
+      "url": "/comms.html",
+      "desc": "Choose a radio or mesh tool, set it up, and write a comms plan. Includes PMR446, GMRS, ham, LoRa, antennas and repeaters.",
+      "tags": [
+        "comms",
+        "radio",
+        "mesh",
+        "meshtastic",
+        "aredn",
+        "pmr446",
+        "gmrs",
+        "ham",
+        "antenna",
+        "repeater",
+        "lora"
+      ],
+      "order": 1
+    },
+    {
+      "id": "telecom-guide",
+      "title": "Telecom & Networking Field Guide",
+      "category": "networking",
+      "type": "guide",
+      "url": "/telecom.html",
+      "desc": "IP addressing, routing and DNS, Wi-Fi and mesh, VoIP/SIP/PBX, and radio fundamentals in one offline field guide.",
+      "tags": [
+        "networking",
+        "ip",
+        "routing",
+        "dns",
+        "dhcp",
+        "wifi",
+        "mesh",
+        "voip",
+        "sip",
+        "pbx",
+        "radio",
+        "tcp",
+        "udp"
+      ],
+      "order": 1
+    },
+    {
+      "id": "electronics-guide",
+      "title": "Electronics & Power Field Guide",
+      "category": "electronics",
+      "type": "guide",
+      "url": "/electronics.html",
+      "desc": "Circuits and repair, soldering, power and solar, Arduino/ESP32/Raspberry Pi quick start, and SDR setup.",
+      "tags": [
+        "electronics",
+        "circuits",
+        "repair",
+        "soldering",
+        "power",
+        "solar",
+        "battery",
+        "arduino",
+        "esp32",
+        "raspberry pi",
+        "sdr",
+        "multimeter"
+      ],
+      "order": 1
+    },
+    {
+      "id": "quickref",
+      "title": "Field Quick Reference & Manual",
+      "category": "field",
+      "type": "guide",
+      "url": "/quickref.html",
+      "desc": "First ten minutes, emergency numbers, water, medical, radio, networking and electronics cheat sheets plus local notes.",
+      "tags": [
+        "quick reference",
+        "field manual",
+        "emergency",
+        "112",
+        "first aid",
+        "water",
+        "notes"
+      ],
+      "order": 1
+    },
+    {
+      "id": "messages",
+      "title": "Local Message Board",
+      "category": "comms",
+      "type": "tool",
+      "url": "/messages/",
+      "desc": "Share short text notes with other devices on the IIAB hotspot. No internet or accounts required.",
+      "tags": [
+        "messages",
+        "chat",
+        "text",
+        "local",
+        "comms",
+        "board"
+      ],
+      "order": 2
+    },
+    {
+      "id": "wiki",
+      "title": "Kiwix Library Search (ZIM collections)",
+      "category": "field",
+      "type": "wiki",
+      "url": "/wiki/",
+      "desc": "Browse and full-text search the offline ZIM collections stored on this phone.",
+      "tags": [
+        "wiki",
+        "kiwix",
+        "zim",
+        "search",
+        "library",
+        "books"
+      ],
+      "order": 2
+    },
+    {
+      "id": "maps",
+      "title": "Offline Maps \u2014 Croatia & Europe",
+      "category": "field",
+      "type": "map",
+      "url": "/maps/",
+      "desc": "Vector street maps and terrain relief served entirely from this phone.",
+      "tags": [
+        "maps",
+        "map",
+        "croatia",
+        "europe",
+        "terrain",
+        "offline",
+        "navigation"
+      ],
+      "order": 2
+    },
+    {
+      "id": "files",
+      "title": "File Browser",
+      "category": "field",
+      "type": "tool",
+      "url": "/files/",
+      "desc": "Browse the read-only PDF, text and reference document shelves directly.",
+      "tags": [
+        "files",
+        "browser",
+        "pdf",
+        "documents",
+        "shelf"
+      ],
+      "order": 3
+    }
+  ],
+  "files": {
+    "START-HERE.md": {
+      "title": "Start Here \u2014 IIAB Field Server",
+      "category": "field",
+      "type": "guide",
+      "desc": "How to connect to the hotspot, open the portal, use the app and find the right guide.",
+      "tags": [
+        "start",
+        "help",
+        "hotspot",
+        "wifi",
+        "connect"
+      ],
+      "order": 0
+    },
+    "comms/Meshtastic-Zine.pdf": {
+      "title": "Meshtastic Guide (Zine)",
+      "category": "comms",
+      "type": "pdf",
+      "desc": "Practical LoRa mesh setup: regions, channels, hardware, range and field tips.",
+      "tags": [
+        "meshtastic",
+        "lora",
+        "mesh",
+        "radio",
+        "comms",
+        "off-grid",
+        "bluetooth"
+      ],
+      "order": 10
+    },
+    "comms/AREDN-Beginners-Guide.pdf": {
+      "title": "AREDN Wi-Fi Mesh Beginner's Guide",
+      "category": "comms",
+      "type": "pdf",
+      "desc": "Build a local Wi-Fi mesh with outdoor radios, shared channels and line-of-sight hops.",
+      "tags": [
+        "aredn",
+        "wifi",
+        "mesh",
+        "antenna",
+        "comms",
+        "repeater"
+      ],
+      "order": 11
+    },
+    "comms/Emergency-Comms-Plan.pdf": {
+      "title": "Emergency Communications Plan",
+      "category": "comms",
+      "type": "pdf",
+      "desc": "Worksheet for channels, call signs, check-in times, fallback plans and meeting points.",
+      "tags": [
+        "comms",
+        "plan",
+        "checklist",
+        "emergency",
+        "radio"
+      ],
+      "order": 12
+    },
+    "comms/FM24-19-Radio-Operators-Handbook.pdf": {
+      "title": "FM 24-19 Radio Operator's Handbook",
+      "category": "comms",
+      "type": "pdf",
+      "desc": "US Army field manual: radio operating procedures, antennas, power and troubleshooting.",
+      "tags": [
+        "radio",
+        "hf",
+        "vhf",
+        "procedures",
+        "field manual",
+        "comms"
+      ],
+      "order": 13
+    },
+    "comms/Antenna-Handbook-MCRP-3-40.3C.pdf": {
+      "title": "Antenna Handbook (MCRP 3-40.3C)",
+      "category": "comms",
+      "type": "pdf",
+      "desc": "US Marine Corps field manual on antennas, propagation, feed lines, masts and field expedients.",
+      "tags": [
+        "antenna",
+        "radio",
+        "propagation",
+        "swr",
+        "coax",
+        "field manual",
+        "comms"
+      ],
+      "order": 14
+    },
+    "networking/Wireless-Networking-in-the-Developing-World.pdf": {
+      "title": "Wireless Networking in the Developing World (3rd ed.)",
+      "category": "networking",
+      "type": "pdf",
+      "desc": "Free book covering radio physics, antennas, TCP/IP, Wi-Fi, mesh, security, deployment, off-grid power and troubleshooting.",
+      "tags": [
+        "wifi",
+        "mesh",
+        "antenna",
+        "radio",
+        "networking",
+        "tcp/ip",
+        "off-grid",
+        "security"
+      ],
+      "order": 20
+    },
+    "networking/Computer-Networking-Principles-Protocols-Practice.pdf": {
+      "title": "Computer Networking: Principles, Protocols and Practice",
+      "category": "networking",
+      "type": "pdf",
+      "desc": "Open networking textbook: Ethernet, IP, routing, TCP, DNS, HTTP and applications.",
+      "tags": [
+        "networking",
+        "tcp/ip",
+        "routing",
+        "dns",
+        "ethernet",
+        "http",
+        "tcp"
+      ],
+      "order": 21
+    },
+    "networking/Asterisk-Future-of-Telephony.pdf": {
+      "title": "Asterisk: The Future of Telephony",
+      "category": "networking",
+      "type": "pdf",
+      "desc": "Build an open-source VoIP/SIP PBX: extensions, dialplans, trunks, codecs and IVR.",
+      "tags": [
+        "voip",
+        "sip",
+        "pbx",
+        "asterisk",
+        "telephony",
+        "rtp",
+        "networking"
+      ],
+      "order": 22
+    },
+    "networking/rfcs/rfc791-ip.txt": {
+      "title": "RFC 791 \u2014 Internet Protocol (IPv4)",
+      "category": "networking",
+      "type": "rfc",
+      "desc": "The original IPv4 specification: packet format, addressing and fragmentation.",
+      "tags": [
+        "rfc",
+        "ip",
+        "ipv4",
+        "packet",
+        "networking",
+        "reference"
+      ],
+      "order": 30
+    },
+    "networking/rfcs/rfc793-tcp.txt": {
+      "title": "RFC 793 \u2014 Transmission Control Protocol (TCP)",
+      "category": "networking",
+      "type": "rfc",
+      "desc": "TCP state machine, segments, handshake, reliability and flow control.",
+      "tags": [
+        "rfc",
+        "tcp",
+        "ports",
+        "networking",
+        "reference"
+      ],
+      "order": 31
+    },
+    "networking/rfcs/rfc826-arp.txt": {
+      "title": "RFC 826 \u2014 Address Resolution Protocol (ARP)",
+      "category": "networking",
+      "type": "rfc",
+      "desc": "How IPv4 addresses are mapped to local link-layer MAC addresses.",
+      "tags": [
+        "rfc",
+        "arp",
+        "mac",
+        "ethernet",
+        "networking",
+        "reference"
+      ],
+      "order": 32
+    },
+    "networking/rfcs/rfc1035-dns.txt": {
+      "title": "RFC 1035 \u2014 Domain Names (DNS)",
+      "category": "networking",
+      "type": "rfc",
+      "desc": "DNS message format, record types, resolvers and name servers.",
+      "tags": [
+        "rfc",
+        "dns",
+        "domain",
+        "resolver",
+        "networking",
+        "reference"
+      ],
+      "order": 33
+    },
+    "networking/rfcs/rfc1918-private-ip.txt": {
+      "title": "RFC 1918 \u2014 Private IP Addresses",
+      "category": "networking",
+      "type": "rfc",
+      "desc": "Address allocation for private internets: 10/8, 172.16/12 and 192.168/16.",
+      "tags": [
+        "rfc",
+        "ip",
+        "private",
+        "subnet",
+        "nat",
+        "networking",
+        "reference"
+      ],
+      "order": 34
+    },
+    "networking/rfcs/rfc2131-dhcp.txt": {
+      "title": "RFC 2131 \u2014 Dynamic Host Configuration (DHCP)",
+      "category": "networking",
+      "type": "rfc",
+      "desc": "DHCP lease process, options, relays and client/server behaviour.",
+      "tags": [
+        "rfc",
+        "dhcp",
+        "lease",
+        "ip",
+        "networking",
+        "reference"
+      ],
+      "order": 35
+    },
+    "electronics/Lessons-in-Electric-Circuits-Vol1-DC.pdf": {
+      "title": "Lessons in Electric Circuits \u2014 Vol 1: DC",
+      "category": "electronics",
+      "type": "pdf",
+      "desc": "Ohm's law, series and parallel circuits, meters, capacitors, inductors and DC troubleshooting.",
+      "tags": [
+        "circuits",
+        "dc",
+        "ohms-law",
+        "multimeter",
+        "resistor",
+        "capacitor",
+        "electronics"
+      ],
+      "order": 40
+    },
+    "electronics/Lessons-in-Electric-Circuits-Vol2-AC.pdf": {
+      "title": "Lessons in Electric Circuits \u2014 Vol 2: AC",
+      "category": "electronics",
+      "type": "pdf",
+      "desc": "AC waveforms, reactance, impedance, transformers, resonance, filters and polyphase power.",
+      "tags": [
+        "circuits",
+        "ac",
+        "impedance",
+        "transformer",
+        "filter",
+        "electronics"
+      ],
+      "order": 41
+    },
+    "electronics/Lessons-in-Electric-Circuits-Vol3-Semiconductors.pdf": {
+      "title": "Lessons in Electric Circuits \u2014 Vol 3: Semiconductors",
+      "category": "electronics",
+      "type": "pdf",
+      "desc": "Diodes, BJTs, FETs, op-amps, amplifiers, oscillators and power supplies.",
+      "tags": [
+        "circuits",
+        "semiconductor",
+        "transistor",
+        "diode",
+        "op-amp",
+        "repair",
+        "electronics"
+      ],
+      "order": 42
+    },
+    "electronics/Lessons-in-Electric-Circuits-Vol4-Digital.pdf": {
+      "title": "Lessons in Electric Circuits \u2014 Vol 4: Digital",
+      "category": "electronics",
+      "type": "pdf",
+      "desc": "Logic gates, Boolean algebra, combinational and sequential logic, counters, memory and microcontrollers.",
+      "tags": [
+        "circuits",
+        "digital",
+        "logic",
+        "microcontroller",
+        "memory",
+        "electronics"
+      ],
+      "order": 43
+    },
+    "electronics/Lessons-in-Electric-Circuits-Vol5-Reference.pdf": {
+      "title": "Lessons in Electric Circuits \u2014 Vol 5: Reference",
+      "category": "electronics",
+      "type": "pdf",
+      "desc": "Formulas, component data, conversion tables, wire gauge and resistor codes.",
+      "tags": [
+        "reference",
+        "formulas",
+        "resistor",
+        "wire",
+        "electronics",
+        "cheat sheet"
+      ],
+      "order": 44
+    },
+    "electronics/Soldering-is-Easy.pdf": {
+      "title": "Soldering is Easy",
+      "category": "electronics",
+      "type": "pdf",
+      "desc": "Illustrated beginner guide to clean, reliable solder joints, tools and safety.",
+      "tags": [
+        "soldering",
+        "repair",
+        "tools",
+        "electronics",
+        "how-to"
+      ],
+      "order": 45
+    },
+    "electronics/Software-Defined-Radio-for-Engineers.pdf": {
+      "title": "Software-Defined Radio for Engineers",
+      "category": "electronics",
+      "type": "pdf",
+      "desc": "Signals and systems, sampling, SDR architectures, DSP and practical receiver/transmitter design.",
+      "tags": [
+        "sdr",
+        "radio",
+        "dsp",
+        "signal",
+        "electronics",
+        "rtl-sdr"
+      ],
+      "order": 46
+    },
+    "books/technical/Off-Grid-Solar-Basics.pdf": {
+      "title": "Off-Grid Solar Basics",
+      "category": "electronics",
+      "type": "pdf",
+      "desc": "Sizing and wiring a small standalone solar power system with batteries and inverter.",
+      "tags": [
+        "solar",
+        "power",
+        "battery",
+        "off-grid",
+        "inverter",
+        "electronics"
+      ],
+      "order": 47
+    },
+    "books/medical/Where-There-Is-No-Doctor-2025.pdf": {
+      "title": "Where There Is No Doctor",
+      "category": "field",
+      "type": "pdf",
+      "desc": "Community health manual: prevention, diagnosis, treatment and emergency care without a clinic.",
+      "tags": [
+        "medical",
+        "first aid",
+        "health",
+        "field manual",
+        "emergency"
+      ],
+      "order": 50
+    },
+    "books/medical/Where-There-Is-No-Dentist-2024.pdf": {
+      "title": "Where There Is No Dentist",
+      "category": "field",
+      "type": "pdf",
+      "desc": "Practical dental care, pain relief, extractions and prevention in remote settings.",
+      "tags": [
+        "medical",
+        "dental",
+        "first aid",
+        "field manual",
+        "emergency"
+      ],
+      "order": 51
+    },
+    "books/medical/FM4-25.11-First-Aid.pdf": {
+      "title": "FM 4-25.11 First Aid",
+      "category": "field",
+      "type": "pdf",
+      "desc": "US Army first aid field manual: bleeding, fractures, burns, shock, triage and evacuation.",
+      "tags": [
+        "medical",
+        "first aid",
+        "trauma",
+        "field manual",
+        "emergency"
+      ],
+      "order": 52
+    },
+    "books/survival/FM21-76-US-Army-Survival-Manual.pdf": {
+      "title": "FM 21-76 US Army Survival Manual",
+      "category": "field",
+      "type": "pdf",
+      "desc": "Survival basics: shelter, fire, water, food, navigation, signalling and climate extremes.",
+      "tags": [
+        "survival",
+        "field manual",
+        "shelter",
+        "fire",
+        "navigation",
+        "emergency"
+      ],
+      "order": 53
+    },
+    "books/survival/EPA-Emergency-Water-Disinfection.pdf": {
+      "title": "EPA Emergency Water Disinfection",
+      "category": "field",
+      "type": "pdf",
+      "desc": "Boiling, chlorination and disinfection guidance for emergency drinking water.",
+      "tags": [
+        "water",
+        "disinfection",
+        "purification",
+        "emergency",
+        "field manual"
+      ],
+      "order": 54
+    },
+    "books/survival/FEMA-Are-You-Ready.pdf": {
+      "title": "FEMA: Are You Ready?",
+      "category": "field",
+      "type": "pdf",
+      "desc": "Emergency preparedness handbook: kits, plans, hazards, shelters and recovery.",
+      "tags": [
+        "preparedness",
+        "emergency",
+        "disaster",
+        "kit",
+        "plan",
+        "field manual"
+      ],
+      "order": 55
+    },
+    "books/survival/Camping-and-Woodcraft-Kephart.pdf": {
+      "title": "Camping and Woodcraft (Kephart)",
+      "category": "field",
+      "type": "pdf",
+      "desc": "Classic field guide to camping, shelter, fire, camp cooking, woodcraft and living outdoors with simple gear.",
+      "tags": [
+        "camping",
+        "woodcraft",
+        "shelter",
+        "fire",
+        "field manual",
+        "outdoors"
+      ],
+      "order": 56
+    },
+    "books/farming/Emergency-Food-Storage.pdf": {
+      "title": "Emergency Food Storage",
+      "category": "field",
+      "type": "pdf",
+      "desc": "Planning and storing emergency food supplies: quantities, shelf life, rotation and water needs.",
+      "tags": [
+        "food",
+        "storage",
+        "preparedness",
+        "emergency",
+        "field manual"
+      ],
+      "order": 57
+    },
+    "books/farming/Home-Canning-Complete-Guide.pdf": {
+      "title": "Home Canning Complete Guide",
+      "category": "field",
+      "type": "pdf",
+      "desc": "Safe home canning and preserving methods for vegetables, fruit, meat and stocks without refrigeration.",
+      "tags": [
+        "food",
+        "canning",
+        "preserving",
+        "storage",
+        "field manual"
+      ],
+      "order": 58
+    },
+    "books/farming/Seed-Saving-Guide.pdf": {
+      "title": "Seed Saving Guide",
+      "category": "field",
+      "type": "pdf",
+      "desc": "How to select, harvest, clean and store seeds for a resilient garden.",
+      "tags": [
+        "seeds",
+        "gardening",
+        "food",
+        "self-reliance",
+        "field manual"
+      ],
+      "order": 59
+    }
+  },
+  "zim": {
+    "zimgit-water_en_2024-08.zim": {
+      "title": "Water Treatment Library",
+      "category": "field",
+      "type": "zim",
+      "desc": "Boiling, filtration, storage and emergency water treatment.",
+      "tags": [
+        "water",
+        "purification",
+        "treatment",
+        "field",
+        "zim"
+      ],
+      "order": 60
+    },
+    "zimgit-knots_en_2024-08.zim": {
+      "title": "A Library of Knots",
+      "category": "field",
+      "type": "zim",
+      "desc": "Knots, bends, hitches and rope work with clear instructions.",
+      "tags": [
+        "knots",
+        "rope",
+        "field",
+        "zim"
+      ],
+      "order": 61
+    },
+    "zimgit-medicine_en_2024-08.zim": {
+      "title": "Field Medicine Library",
+      "category": "field",
+      "type": "zim",
+      "desc": "Emergency and field medicine reference.",
+      "tags": [
+        "medical",
+        "medicine",
+        "first aid",
+        "field",
+        "zim"
+      ],
+      "order": 62
+    },
+    "zimgit-food-preparation_en_2025-04.zim": {
+      "title": "Food for Preppers",
+      "category": "field",
+      "type": "zim",
+      "desc": "Food storage, preservation and preparation without refrigeration.",
+      "tags": [
+        "food",
+        "storage",
+        "preparation",
+        "preparedness",
+        "zim"
+      ],
+      "order": 63
+    },
+    "zimgit-post-disaster_en_2024-05.zim": {
+      "title": "Post-Disaster Recovery",
+      "category": "field",
+      "type": "zim",
+      "desc": "Recovery after disaster: shelter, sanitation, water, safety and rebuilding.",
+      "tags": [
+        "disaster",
+        "recovery",
+        "shelter",
+        "sanitation",
+        "field",
+        "zim"
+      ],
+      "order": 64
+    },
+    "irp.fas.org_en_military-medicine_2026-10.zim": {
+      "title": "Military Medicine (Tactical)",
+      "category": "field",
+      "type": "zim",
+      "desc": "Tactical and field medicine reference collection.",
+      "tags": [
+        "medical",
+        "trauma",
+        "tactical",
+        "field",
+        "zim"
+      ],
+      "order": 65
+    }
+  }
+}

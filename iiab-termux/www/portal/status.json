@@ -1,0 +1,37 @@
+{
+  "generated": "",
+  "version": "2026.12.21-field",
+  "device_ip": "",
+  "hotspot": {
+    "ip": "",
+    "iface": "",
+    "active": false
+  },
+  "wifi": {
+    "ip": "",
+    "iface": ""
+  },
+  "interfaces": {},
+  "http_port": 8080,
+  "services": {
+    "nginx": "STOPPED",
+    "kiwix": "STOPPED",
+    "messages": "STOPPED"
+  },
+  "content": {
+    "zim": 0,
+    "files": 0,
+    "maps": 0
+  },
+  "storage": {
+    "total_kb": 0,
+    "used_kb": 0,
+    "free_kb": 0
+  },
+  "security": {
+    "local_networks_only": true,
+    "rate_limit": true,
+    "files_read_only": true,
+    "robots_noindex": true
+  }
+}

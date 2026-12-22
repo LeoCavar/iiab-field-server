@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>IIAB · Communications Field Guide</title>
+<link rel="stylesheet" href="assets/eva-ui.css">
+</head>
+<body class="eu-shell" data-theme="modern">
+<div class="wrap">
+<a class="back" href="./">← Field Server</a>
+<nav class="toplinks" aria-label="Field guides">
+  <a href="comms.html">Comms</a><a href="telecom.html">Telecom &amp; Networking</a><a href="electronics.html">Electronics &amp; Power</a><a href="quickref.html">Quick Reference</a>
+</nav>
+<h1>Communications Field Guide</h1>
+<p class="lead">How to keep in touch when the network is gone. Pick the right tool, set it up while you still can, and write the settings down.</p>
+
+<h2>Choose the right tool</h2>
+<div class="card">
+<table>
+<thead><tr><th>Tool</th><th>Reach</th><th>Carries</th><th>When to use</th></tr></thead>
+<tbody>
+<tr><td>Local message board</td><td>Same hotspot / Wi-Fi</td><td>Text</td><td>Phones and laptops already connected to this box. Zero setup.</td></tr>
+<tr><td>Meshtastic (LoRa)</td><td>Kilometres, off-grid</td><td>Short text, location</td><td>Teams spread over a neighbourhood or valley. No phone signal needed.</td></tr>
+<tr><td>AREDN Wi-Fi mesh</td><td>Line-of-sight hops</td><td>Voice, video, data</td><td>Fixed nodes with a clear view between them.</td></tr>
+<tr><td>PMR446 / FRS / GMRS</td><td>Hundreds of metres to a few km</td><td>Voice</td><td>Immediate coordination nearby. Europe: PMR446. US: FRS / licensed GMRS.</td></tr>
+<tr><td>Amateur radio (ham)</td><td>Local to worldwide</td><td>Voice, text, data</td><td>Licensed operators; repeaters and HF extend reach dramatically.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Radio quick reference</h2>
+<div class="card">
+<table>
+<thead><tr><th>Service</th><th>Band / channels</th><th>Licence</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>PMR446 (Europe / Croatia)</td><td>446.00625–446.19375 MHz, 16 channels</td><td>None</td><td>Handheld, max 0.5 W ERP. Agree a channel in advance. Do not use US FRS/GMRS channels in Europe.</td></tr>
+<tr><td>FRS (US)</td><td>462/467 MHz</td><td>None</td><td>Low-power handhelds; no repeaters.</td></tr>
+<tr><td>GMRS (US)</td><td>462/467 MHz</td><td>Required</td><td>Higher power allowed; repeaters permitted.</td></tr>
+<tr><td>Amateur 2 m (ITU Region 1)</td><td>144–146 MHz</td><td>Amateur licence</td><td>Local voice/repeaters. Region 1 includes Croatia and Europe.</td></tr>
+<tr><td>Amateur 70 cm (ITU Region 1)</td><td>430–440 MHz</td><td>Amateur licence</td><td>Local voice/repeaters and data.</td></tr>
+<tr><td>CB (CEPT)</td><td>26.965–27.405 MHz, 40 ch</td><td>None (varies)</td><td>Short-range voice; check local rules.</td></tr>
+<tr><td>LoRa / Meshtastic</td><td>433 MHz or 868 MHz ISM (EU)</td><td>Rules vary by band/power</td><td>Set the correct region (e.g. EU_433 / EU_868) and a shared channel name.</td></tr>
+</tbody>
+</table>
+<p class="note">Frequencies are for planning; always follow current local regulations and licence conditions.</p>
+</div>
+
+<h2>Local mesh network — Meshtastic</h2>
+<div class="card">
+<ol>
+<li>Get at least two Meshtastic-compatible LoRa devices and install/update the firmware.</li>
+<li>In the app, set your <b>region</b> (for Europe: EU_433 or the legal band you use) and a <b>shared channel name</b>. Everyone in your group must use the same name and settings.</li>
+<li>Pair each device with a phone over Bluetooth and send a test message.</li>
+<li>Place nodes high and outdoors where possible. Every spare node in view extends the mesh — no internet required.</li>
+<li>Write the channel name, region and presets on paper and give a copy to each person.</li>
+</ol>
+<p class="note">Battery: use low transmit power, keep messages short, carry a power bank, and turn off Bluetooth when not needed.</p>
+<p><a href="files/comms/Meshtastic-Zine.pdf">Meshtastic guide (PDF) →</a></p>
+</div>
+
+<h2>Wi-Fi mesh — AREDN</h2>
+<div class="card">
+<ul>
+<li>AREDN turns outdoor Wi-Fi radios into a mesh network with no internet. Nodes need line of sight and a shared channel.</li>
+<li>Set a unique SSID and channel on each node, then join from any phone or laptop on that SSID.</li>
+<li>Once joined, services on the mesh are reached by node name — the same idea as this box's local address.</li>
+<li>Keep antennas high, use directional links for long hops, and check signal/quality before relying on a link.</li>
+</ul>
+<p><a href="files/comms/AREDN-Beginners-Guide.pdf">AREDN Beginner's Guide (PDF) →</a></p>
+</div>
+
+<h2>Antennas, feed lines and repeaters</h2>
+<div class="card">
+<ul>
+<li><b>Height beats power.</b> Getting an antenna above roofs and terrain usually helps more than increasing transmitter power.</li>
+<li><b>Line of sight + Fresnel zone.</b> Keep the path between antennas clear; at long range the signal needs clearance around the straight line, not just a point-to-point view.</li>
+<li><b>Polarization.</b> Keep both ends of a link on the same polarization (usually vertical for local voice, matching repeaters).</li>
+<li><b>Feed line loss.</b> Use good coax, keep runs short, and avoid sharp bends or water in connectors. Every connector costs some signal.</li>
+<li><b>SWR.</b> A high standing-wave ratio means reflected power and a poor match; check the antenna and connectors before transmitting at high power.</li>
+<li><b>Repeaters</b> listen on one frequency and transmit on another from a high site. For local voice, program the repeater's output frequency, offset and CTCSS/tone in advance.</li>
+<li><b>Practical field antennas:</b> roll-up J-pole/Slim Jim for VHF/UHF, half-wave dipole, ground-plane, and directional Yagi for point-to-point links.</li>
+<li><b>Lightning and power:</b> disconnect outdoor antennas when storms approach; ground mast and coax where practical.</li>
+</ul>
+<p><a href="files/comms/Antenna-Handbook-MCRP-3-40.3C.pdf">Antenna Handbook (MCRP 3-40.3C, PDF) →</a><br>
+<a href="files/comms/FM24-19-Radio-Operators-Handbook.pdf">FM 24-19 Radio Operator's Handbook (PDF) →</a><br>
+<a href="files/networking/Wireless-Networking-in-the-Developing-World.pdf">Wireless Networking in the Developing World — radio physics &amp; antennas (PDF) →</a></p>
+</div>
+
+<h2>Radio operating procedures</h2>
+<div class="card">
+<ul>
+<li><b>Say who you are, who you are calling, then wait.</b> Keep transmissions short and use plain words.</li>
+<li><b>Phonetic alphabet:</b> Alfa, Bravo, Charlie, Delta, Echo, Foxtrot, Golf, Hotel, India, Juliett, Kilo, Lima, Mike, November, Oscar, Papa, Quebec, Romeo, Sierra, Tango, Uniform, Victor, Whiskey, X-ray, Yankee, Zulu.</li>
+<li><b>Distress call:</b> say “MAYDAY, MAYDAY, MAYDAY” three times, identify your station, give your location, the nature of the emergency and number of people.</li>
+<li><b>Urgency call:</b> “PAN-PAN, PAN-PAN, PAN-PAN” for urgent but not immediate-danger situations.</li>
+<li><b>Prowords:</b> “ROGER” received, “WILCO” will comply, “OVER” end of transmission waiting for reply, “OUT” end of communication, “STANDBY” wait, “SAY AGAIN” repeat.</li>
+<li><b>Structure:</b> agree check-in times, a primary channel, a fallback channel and who relays messages between groups.</li>
+<li><b>Write it down:</b> log time, station, message and action. Keep a printed channel list with the radio.</li>
+</ul>
+</div>
+
+<h2>Make a comms plan</h2>
+<div class="card">
+<ul>
+<li>Write down channel names, frequencies, tones/offsets, radio codes and each person's call sign.</li>
+<li>Agree a meeting point and two check-in times per day.</li>
+<li>Decide who carries the radio, who has the mesh node and who relays between groups.</li>
+<li>Print the list. Phones die; paper does not.</li>
+<li>Set a simple schedule: e.g. 08:00 and 20:00 short check-in, emergency traffic always takes priority.</li>
+</ul>
+<p><a href="files/comms/Emergency-Comms-Plan.pdf">Emergency communications plan worksheet (PDF) →</a></p>
+</div>
+
+<h2>Local message board</h2>
+<div class="card">
+<p>Devices connected to the <b>IIAB-Field</b> hotspot can leave short text notes for each other without internet. Keep messages short and civil; posts are visible to everyone on the hotspot and rate-limited.</p>
+<p><a href="/messages/">Open Local Message Board →</a></p>
+</div>
+
+<h2>Guides on this phone</h2>
+<div class="links">
+<a href="files/comms/Meshtastic-Zine.pdf"><b>Meshtastic Guide (Zine)</b><span>LoRa mesh setup and field tips</span></a>
+<a href="files/comms/AREDN-Beginners-Guide.pdf"><b>AREDN Beginner's Guide</b><span>Wi-Fi mesh nodes and links</span></a>
+<a href="files/comms/Emergency-Comms-Plan.pdf"><b>Emergency Communications Plan</b><span>Worksheet and checklist</span></a>
+<a href="files/comms/FM24-19-Radio-Operators-Handbook.pdf"><b>FM 24-19 Radio Operator's Handbook</b><span>Radio procedures and troubleshooting</span></a>
+<a href="files/comms/Antenna-Handbook-MCRP-3-40.3C.pdf"><b>Antenna Handbook (MCRP 3-40.3C)</b><span>Antennas, propagation and feed lines</span></a>
+<a href="files/networking/Wireless-Networking-in-the-Developing-World.pdf"><b>Wireless Networking in the Developing World</b><span>Radio physics, antennas, mesh and off-grid power</span></a>
+<a href="wiki/"><b>Kiwix Library Search</b><span>Search the offline ZIM collections</span></a>
+</div>
+
+<p class="note">These guides are stored on this phone. Nothing here needs an internet connection once downloaded.</p>
+</div>
+</body>
+</html>

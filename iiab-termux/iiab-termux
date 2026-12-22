@@ -1,0 +1,429 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# iiab-termux - rootless Internet-in-a-Box controller for Android/Termux.
+#
+# No root, no chroot, no proot, no mount namespaces, no iptables.
+# All services run as the Termux app user. nginx listens on 8080 (and
+# kiwix on loopback 8081, local message board on loopback 8083). Clients on the Android hotspot can
+# reach the portal at http://<hotspot-ip>:8080/ .
+#
+# Commands: install | start | stop | restart | status | logs | shell |
+#           version | help
+set -u -o pipefail
+
+VERSION="2026.12.21-field"
+PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+HOME="${HOME:-/data/data/com.termux/files/home}"
+SHARE="$PREFIX/share/iiab-termux"
+SELF="${BASH_SOURCE[0]:-$0}"
+case "$SELF" in
+  /*) ;;
+  *) SELF="$PWD/$SELF" ;;
+esac
+SELF="$(readlink -f "$SELF" 2>/dev/null || printf '%s' "$SELF")"
+
+STATE="${IIAB_STATE_DIR:-$HOME/.iiab-termux}"
+LOG_DIR="$STATE/logs"
+RUN_DIR="$STATE/run"
+CONF="$STATE/config.json"
+PID_FILE="$RUN_DIR/supervisor.pid"
+NGINX_CONF="$STATE/nginx.conf"
+
+msg()  { printf '%s\n' "$*"; }
+ok()   { printf '[ ok ] %s\n' "$*"; }
+warn() { printf '[warn] %s\n' "$*" >&2; }
+err()  { printf '[err ] %s\n' "$*" >&2; }
+die()  { err "$*"; exit 1; }
+
+cfg() {
+  local key="$1" default="${2:-}"
+  local v=""
+  if [ -f "$CONF" ] && command -v jq >/dev/null 2>&1; then
+    v="$(jq -r --arg k "$key" '.[$k] // empty' "$CONF" 2>/dev/null || true)"
+  fi
+  printf '%s' "${v:-$default}"
+}
+
+supervisor_pid() {
+  [ -r "$PID_FILE" ] || return 1
+  local p
+  p="$(tr -dc '0-9' <"$PID_FILE" 2>/dev/null || true)"
+  [ -n "$p" ] || return 1
+  [ -d "/proc/$p" ] || return 1
+  kill -0 "$p" 2>/dev/null || return 1
+  printf '%s\n' "$p"
+}
+
+is_running() { supervisor_pid >/dev/null 2>&1; }
+
+need_cmd() {
+  command -v "$1" >/dev/null 2>&1 || die "missing command: $1 (run: iiab-termux install)"
+}
+
+# ---------------------------------------------------------------------------
+# install
+# ---------------------------------------------------------------------------
+do_install() {
+  msg "Installing rootless IIAB stack..."
+
+  # Self-stage: install must work from any checkout directory. Always refresh
+  # the staged files so updates to the project are picked up.
+  local srcdir=""
+  for d in "$(cd "$(dirname "$SELF")" 2>/dev/null && pwd)" \
+           "$HOME/iiab-termux"; do
+    [ -f "$d/nginx.conf.template" ] && [ "$d" != "$SHARE" ] && { srcdir="$d"; break; }
+  done
+  if [ -n "$srcdir" ]; then
+    mkdir -p "$SHARE" 2>/dev/null || die "cannot create $SHARE"
+    cp -a "$srcdir/." "$SHARE/" 2>/dev/null || die "could not stage project to $SHARE"
+    ok "project staged to $SHARE"
+  elif [ ! -f "$SHARE/nginx.conf.template" ]; then
+    die "project files not found (need nginx.conf.template)"
+  fi
+
+  mkdir -p "$STATE" "$LOG_DIR" "$RUN_DIR" "$STATE/tmp" \
+           "$STATE/zim" "$STATE/filebrowser" 2>/dev/null || die "cannot create $STATE"
+  mkdir -p /sdcard/iiab-data/zim /sdcard/iiab-data/files /sdcard/iiab-data/maps 2>/dev/null || \
+    warn "could not create /sdcard/iiab-data directories"
+
+  msg "Installing Termux packages (nginx, kiwix-tools)..."
+  pkg install -y nginx kiwix-tools curl wget unzip aria2 jq 2>&1 | tail -15 || \
+    die "package installation failed"
+
+  need_cmd nginx
+  need_cmd kiwix-serve
+  need_cmd kiwix-manage
+  need_cmd python3
+
+  if [ ! -f "$CONF" ]; then
+    cat >"$CONF" <<'EOF'
+{
+  "http_port": 8080,
+  "kiwix_port": 8081,
+  "filebrowser_port": 8082,
+  "data_dir": "/sdcard/iiab-data",
+  "captive": true
+}
+EOF
+    ok "configuration written: $CONF"
+  else
+    msg "keeping existing configuration: $CONF"
+  fi
+
+  render_nginx_conf || die "could not render nginx configuration"
+
+  local port
+  port="$(cfg http_port 8080)"
+  if nginx -t -c "$NGINX_CONF" -p "$PREFIX" >"$LOG_DIR/nginx-test.log" 2>&1; then
+    ok "nginx configuration valid"
+  else
+    cat "$LOG_DIR/nginx-test.log" >&2
+    die "nginx configuration test failed"
+  fi
+
+  mkdir -p "$PREFIX/bin" 2>/dev/null || true
+  if [ "$SELF" != "$PREFIX/bin/iiab-termux" ]; then
+    cp "$SELF" "$PREFIX/bin/iiab-termux" && chmod 755 "$PREFIX/bin/iiab-termux" || \
+      die "could not install $PREFIX/bin/iiab-termux"
+  fi
+
+  msg ""
+  ok "Install complete"
+  msg "  Start:  iiab-termux start"
+  msg "  Status: iiab-termux status"
+  msg "  URL:    http://127.0.0.1:$port/"
+}
+
+render_security_conf() {
+  local base="$STATE/security-headers-base.conf"
+  local full="$STATE/security-headers.conf"
+  cat >"$base" <<'EOF'
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "no-referrer" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+add_header Cross-Origin-Resource-Policy "same-origin" always;
+EOF
+  {
+    cat "$base"
+    cat <<'EOF'
+add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'" always;
+EOF
+  } >"$full"
+  chmod 644 "$base" "$full" 2>/dev/null || true
+}
+
+render_nginx_conf() {
+  local tpl="$SHARE/nginx.conf.template"
+  [ -f "$tpl" ] || { err "nginx template missing: $tpl"; return 1; }
+  local port kport fport data captive
+  port="$(cfg http_port 8080)"
+  kport="$(cfg kiwix_port 8081)"
+  fport="$(cfg filebrowser_port 8082)"
+  data="$(cfg data_dir /sdcard/iiab-data)"
+  captive="$(cfg captive true)"
+  render_security_conf
+  sed -e "s|__PREFIX__|$PREFIX|g" \
+      -e "s|__HOME__|$HOME|g" \
+      -e "s|__SHARE__|$SHARE|g" \
+      -e "s|__STATE__|$STATE|g" \
+      -e "s|__PORT__|$port|g" \
+      -e "s|__KPORT__|$kport|g" \
+      -e "s|__FPORT__|$fport|g" \
+      -e "s|__DATA__|$data|g" \
+      "$tpl" >"$NGINX_CONF" 2>/dev/null
+  chmod 644 "$NGINX_CONF" 2>/dev/null || true
+  render_captive_conf "$captive"
+}
+
+render_captive_conf() {
+  local mode="${1:-true}"
+  local out="$STATE/captive.conf"
+  if [ "$mode" = "true" ] || [ "$mode" = "1" ]; then
+    cat >"$out" <<'EOF'
+# Captive portal mode: ON (rootless: reachable only when clients open the URL)
+location = /generate_204 { add_header Cache-Control "no-store" always; return 302 /; }
+location = /gen_204 { add_header Cache-Control "no-store" always; return 302 /; }
+location = /hotspot-detect.html { add_header Cache-Control "no-store" always; return 302 /; }
+location = /library/test/success.html { add_header Cache-Control "no-store" always; return 302 /; }
+location = /connecttest.txt { add_header Cache-Control "no-store" always; return 302 /; }
+location = /ncsi.txt { add_header Cache-Control "no-store" always; return 302 /; }
+location = /success.txt { add_header Cache-Control "no-store" always; return 302 /; }
+location = /redirect { add_header Cache-Control "no-store" always; return 302 /; }
+EOF
+  else
+    cat >"$out" <<'EOF'
+# Captive portal mode: OFF
+location = /generate_204 { add_header Cache-Control "no-store" always; return 204; }
+location = /gen_204 { add_header Cache-Control "no-store" always; return 204; }
+location = /hotspot-detect.html {
+    default_type text/html; add_header Cache-Control "no-store" always;
+    return 200 "<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>";
+}
+location = /library/test/success.html {
+    default_type text/html; add_header Cache-Control "no-store" always;
+    return 200 "<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>";
+}
+location = /connecttest.txt {
+    default_type text/plain; add_header Cache-Control "no-store" always;
+    return 200 "Microsoft Connect Test";
+}
+location = /ncsi.txt {
+    default_type text/plain; add_header Cache-Control "no-store" always;
+    return 200 "Microsoft NCSI";
+}
+location = /success.txt {
+    default_type text/plain; add_header Cache-Control "no-store" always;
+    return 200 "success";
+}
+location = /redirect { add_header Cache-Control "no-store" always; return 204; }
+EOF
+  fi
+  chmod 644 "$out" 2>/dev/null || true
+}
+
+
+# ---------------------------------------------------------------------------
+# start / stop / status
+# ---------------------------------------------------------------------------
+do_start() {
+  need_cmd python3
+  [ -f "$CONF" ] || die "not installed (run: iiab-termux install)"
+  render_nginx_conf || die "nginx config render failed"
+
+  if is_running; then
+    ok "already running (pid $(supervisor_pid))"
+    do_status
+    return 0
+  fi
+
+  mkdir -p "$LOG_DIR" "$RUN_DIR" "$STATE/tmp/body" "$STATE/tmp/proxy" \
+           "$STATE/tmp/fastcgi" "$STATE/tmp/uwsgi" "$STATE/tmp/scgi" 2>/dev/null || true
+  rm -f "$PID_FILE" 2>/dev/null || true
+
+  msg "starting supervisor..."
+  setsid python3 "$SHARE/supervisor.py" >/dev/null 2>&1 </dev/null &
+  local i=0 pid=""
+  while [ "$i" -lt 30 ]; do
+    pid="$(supervisor_pid 2>/dev/null || true)"
+    [ -n "$pid" ] && break
+    sleep 1
+    i=$((i + 1))
+  done
+  if [ -z "$pid" ]; then
+    err "supervisor did not start; recent log:"
+    tail -30 "$LOG_DIR/supervisor.log" >&2 2>/dev/null || true
+    return 1
+  fi
+
+  local port
+  port="$(cfg http_port 8080)"
+  i=0
+  while [ "$i" -lt 20 ]; do
+    curl -fsS "http://127.0.0.1:$port/healthz" >/dev/null 2>&1 && break
+    sleep 1
+    i=$((i + 1))
+  done
+  ok "IIAB rootless stack started (pid $pid)"
+  do_status
+}
+
+do_stop() {
+  local pid=""
+  pid="$(supervisor_pid 2>/dev/null || true)"
+  if [ -z "$pid" ]; then
+    msg "not running"
+    rm -f "$PID_FILE" 2>/dev/null || true
+    return 0
+  fi
+  msg "stopping supervisor (pid $pid)..."
+  kill -TERM "$pid" 2>/dev/null || true
+  local i=0
+  while [ "$i" -lt 25 ] && [ -d "/proc/$pid" ]; do
+    sleep 1
+    i=$((i + 1))
+  done
+  if [ -d "/proc/$pid" ]; then
+    kill -KILL "$pid" 2>/dev/null || true
+  fi
+  rm -f "$PID_FILE" 2>/dev/null || true
+  ok "stopped"
+}
+
+do_status() {
+  local port pid
+  port="$(cfg http_port 8080)"
+  pid="$(supervisor_pid 2>/dev/null || true)"
+  msg "IIAB rootless status"
+  msg "  version:   $VERSION"
+  if [ -n "$pid" ]; then ok "supervisor: running (pid $pid)"; else warn "supervisor: stopped"; fi
+
+  local st="$SHARE/www/portal/status.json"
+  local hip wip
+  if [ -f "$CONF" ] && command -v jq >/dev/null 2>&1; then
+    local ip
+    ip="$(jq -r '.device_ip // ""' "$st" 2>/dev/null || true)"
+    [ -n "$ip" ] && ok "device IP: $ip" || warn "device IP: unknown"
+    jq -r '.services // {} | to_entries[] | "  \(.key): \(.value)"' "$st" 2>/dev/null || true
+    jq -r '.content // {} | "  content: zim=\(.zim) files=\(.files) maps=\(.maps)"' "$st" 2>/dev/null || true
+    jq -r '.security // {} | "  security: local-only=\(.local_networks_only // "?") rate-limit=\(.rate_limit // "?") read-only-files=\(.files_read_only // "?")"' "$st" 2>/dev/null || true
+  fi
+  hip="$(jq -r '.hotspot.ip // ""' "$st" 2>/dev/null || true)"
+  wip="$(jq -r '.wifi.ip // ""' "$st" 2>/dev/null || true)"
+  msg "  URLs:"
+  msg "    phone:   http://127.0.0.1:$port/"
+  [ -n "$wip" ] && msg "    Wi-Fi/LAN: http://$wip:$port/"
+  if [ -n "$hip" ]; then
+    msg "    hotspot: http://$hip:$port/  (SSID: IIAB-Field)"
+  else
+    msg "    hotspot: not active — enable Wi-Fi hotspot in Android settings"
+  fi
+  msg ""
+  msg "  Note: port 80/53 DNS hijack and captive popups require root; this"
+  msg "        rootless build is reached by explicit :$port URL."
+}
+
+do_app() {
+  local port url
+  port="$(cfg http_port 8080)"
+  url="http://127.0.0.1:$port/"
+  msg "IIAB offline app"
+  msg "  Chrome: open $url, then menu > 'Add to Home screen'."
+  msg "  Firefox: menu > 'Install app' / 'Add to Home screen'."
+  msg "  The home-screen app caches the dashboard and quick reference for offline use."
+  if command -v am >/dev/null 2>&1; then
+    am start -a android.intent.action.VIEW -d "$url" >/dev/null 2>&1 || \
+      warn "could not launch the browser automatically"
+  fi
+}
+
+do_apk() {
+  local apk=/sdcard/Download/iiab-offline.apk
+  [ -f "$apk" ] || die "APK not found: $apk (run build_apk.sh first)"
+  msg "Opening the Android installer for $apk"
+  am start -a android.intent.action.VIEW -d "file://$apk" \
+    -t application/vnd.android.package-archive >/dev/null 2>&1 || \
+    warn "could not open the installer; tap the APK in Downloads instead"
+}
+
+do_hotspot() {
+  msg "IIAB field hotspot"
+  msg "  SSID: IIAB-Field  |  security: WPA2/WPA3-Personal"
+  msg "  Termux cannot toggle Android's system hotspot without root."
+  msg "  Opening Android hotspot settings — switch on 'Use Wi-Fi hotspot'."
+  if command -v am >/dev/null 2>&1; then
+    am start -a android.settings.TETHER_SETTINGS >/dev/null 2>&1 || \
+      warn "could not open Android tethering settings"
+  fi
+  local port
+  port="$(cfg http_port 8080)"
+  msg "  Clients: join IIAB-Field, then open http://<hotspot-ip>:$port/"
+  msg "  Current IPs: iiab-termux status"
+}
+
+do_logs() {
+  local f
+  case "${1:-supervisor}" in
+    supervisor) f="$LOG_DIR/supervisor.log" ;;
+    nginx)      f="$LOG_DIR/nginx-error.log" ;;
+    kiwix)      f="$LOG_DIR/kiwix.log" ;;
+    *) f="$LOG_DIR/${1}.log" ;;
+  esac
+  [ -f "$f" ] || { warn "no log: $f"; return 1; }
+  tail -n "${2:-40}" "$f"
+}
+
+do_shell() {
+  msg "Rootless IIAB environment (no chroot):"
+  msg "  export IIAB_DATA=/sdcard/iiab-data"
+  msg "  export IIAB_SHARE=$SHARE"
+  exec bash
+}
+
+usage() {
+  cat <<EOF
+iiab-termux $VERSION - rootless Internet-in-a-Box for Android/Termux
+
+Usage: iiab-termux <command> [options]
+
+Commands:
+  install               Install packages, binaries, configs (idempotent)
+  start                 Start nginx, kiwix-serve, message board + indexers
+  stop                  Stop all services
+  restart               Stop then start
+  status                Show services, content counts, URLs
+  logs [name] [lines]   Tail a log (supervisor|nginx|kiwix|messages)
+  app                   Open the portal in the device browser
+  apk                   Open the Android installer for the IIAB APK
+  hotspot               Open Android hotspot settings (manual toggle required)
+  shell                 Interactive shell with IIAB environment
+  version               Print version
+  help                  This help
+
+Data:  /sdcard/iiab-data/{zim,files,maps}
+URL:   http://127.0.0.1:<port>/  (default 8080)
+Config: $CONF
+EOF
+}
+
+main() {
+  local cmd="${1:-status}"
+  [ $# -gt 0 ] && shift || true
+  case "$cmd" in
+    install) do_install "$@" ;;
+    start) do_start ;;
+    stop) do_stop ;;
+    restart) do_stop; do_start ;;
+    status) do_status ;;
+    logs) do_logs "$@" ;;
+    app) do_app ;;
+    apk) do_apk ;;
+    hotspot) do_hotspot ;;
+    shell) do_shell ;;
+    version) msg "$VERSION" ;;
+    help|-h|--help) usage ;;
+    *) usage; exit 2 ;;
+  esac
+}
+
+main "$@"

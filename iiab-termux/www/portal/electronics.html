@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>IIAB · Electronics &amp; Power Field Guide</title>
+<link rel="stylesheet" href="assets/eva-ui.css">
+</head>
+<body class="eu-shell" data-theme="modern">
+<div class="wrap">
+<a class="back" href="./">← Field Server</a>
+<nav class="toplinks" aria-label="Field guides">
+  <a href="comms.html">Comms</a><a href="telecom.html">Telecom &amp; Networking</a><a href="electronics.html">Electronics &amp; Power</a><a href="quickref.html">Quick Reference</a>
+</nav>
+<h1>Electronics &amp; Power Field Guide</h1>
+<p class="lead">Circuit basics, safe repair and soldering, off-grid power and solar, microcontrollers, and software-defined radio — written for fixing and building things offline.</p>
+
+<h2>Safety first</h2>
+<div class="card">
+<p class="warn"><b>Mains voltage and large batteries can kill or cause fires.</b> Unplug and verify with a meter before touching mains equipment. Work on one hand where practical, never work alone on live mains, and use isolated tools.</p>
+<ul>
+<li><b>Capacitors</b> in power supplies and flashes can stay charged after unplugging. Discharge safely through an appropriate resistor and verify with a meter.</li>
+<li><b>Lithium batteries:</b> use the correct charger and BMS, never short or crush, and keep them away from heat. Swollen cells are a fire risk — stop using and dispose of them safely.</li>
+<li><b>Lead-acid batteries</b> release explosive hydrogen while charging: ventilate, avoid sparks, and wear eye protection.</li>
+<li><b>Soldering:</b> work in a ventilated area, use lead-free solder where possible, keep the iron in a stand, and wash hands after handling leaded solder.</li>
+<li>Use fuses on every battery positive feed. A fuse protects wiring, so size the fuse to the wire, not only the load.</li>
+</ul>
+</div>
+
+<h2>Circuit basics</h2>
+<div class="card">
+<ul>
+<li><b>Ohm's law:</b> V = I × R &nbsp;(V volts, I amps, R ohms). <b>Power:</b> P = V × I = I² × R = V² / R.</li>
+<li><b>Series:</b> current is the same, voltages add; R total = R1 + R2. <b>Parallel:</b> voltage is the same, currents add; 1/R total = 1/R1 + 1/R2.</li>
+<li><b>Voltage divider:</b> Vout = Vin × R2 / (R1 + R2) — fine for sensing, not for supplying significant load current.</li>
+<li><b>Capacitors</b> store charge (block DC, pass AC); <b>inductors</b> oppose current change (pass DC, block AC). Watch polarity on electrolytics.</li>
+<li><b>Diodes</b> conduct one way (~0.6–0.7 V silicon drop); LEDs need a series resistor or constant-current driver. <b>Transistors</b> switch/amplify: BJT is current-controlled (base-emitter ~0.7 V), MOSFET is voltage-controlled (gate-source threshold).</li>
+<li><b>Resistor colour code</b> (bands): black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, grey 8, white 9. First two = digits, third = multiplier, gold/silver = tolerance (±5% / ±10%). 4-band example: brown-black-red-gold = 1 kΩ ±5%.</li>
+<li><b>Wire size:</b> thin wire = resistance and heat. For 12 V systems keep runs short and thick; use the <i>Lessons in Electric Circuits — Vol 5 Reference</i> tables for ampacity and voltage drop.</li>
+</ul>
+<pre>Power/energy:  P = V*I        Energy (Wh) = Watts * hours
+Battery:       12 V 100 Ah = 1200 Wh nominal
+Voltage drop:  Vdrop = I * Rwire (both + and - conductors)
+Rule of thumb:  12 V systems should stay under ~3% drop on high-current runs</pre>
+</div>
+
+<h2>Using a multimeter and diagnosing faults</h2>
+<div class="card">
+<ol>
+<li><b>Visual first:</b> look for burnt parts, swollen capacitors, cracked solder joints, corrosion, loose connectors, pinched wires and water ingress.</li>
+<li><b>Voltage mode (parallel):</b> check the battery/supply, power rails, and regulator outputs against the schematic. Black probe on ground.</li>
+<li><b>Continuity/ohms (power OFF):</b> test fuses, switches, cable ends and suspected broken tracks. Discharge capacitors first.</li>
+<li><b>Current mode (series):</b> break the circuit and insert the meter; never put a meter in current mode across a supply.</li>
+<li><b>Half-split the signal path:</b> check input, midpoint and output; compare with expected values. Inspect the schematic and datasheet if available.</li>
+<li><b>Thermal check:</b> feel (carefully) or use a temperature probe for shorted regulators, motors or MOSFETs. A component that instantly overheats usually has a short or wrong wiring.</li>
+<li><b>Repair:</b> reflow cracked joints, replace visibly damaged parts, clean corrosion with isopropyl alcohol, protect repaired areas, and re-test under load.</li>
+</ol>
+<p class="note">No meter? A known-good lamp/buzzer or USB power meter can confirm simple power paths, but never probe unknown mains circuits without proper equipment.</p>
+</div>
+
+<h2>Soldering</h2>
+<div class="card">
+<ul>
+<li><b>Iron temperature:</b> roughly 320–350 °C for leaded solder, 350–370 °C for lead-free (adjust for tip and joint size).</li>
+<li><b>Prep:</b> keep the tip tinned, clean it on brass wool/sponge, strip wire, twist and pre-tin stranded wire.</li>
+<li><b>Heat the joint, not the solder:</b> apply the tip to both pad and lead for a second, feed solder into the joint, then remove solder and iron.</li>
+<li><b>Good joint:</b> smooth, shiny cone; <b>bad joint:</b> dull, lumpy, balled or cracked (cold joint) — reheat and add a little flux/solder, or remove with wick and redo.</li>
+<li><b>Desoldering:</b> add fresh solder, use a solder sucker or braided wick, and avoid overheating pads (lifted traces).</li>
+<li><b>Practice first</b> on scrap boards. For clean assembly, flux helps; clean residue afterward.</li>
+</ul>
+</div>
+
+<h2>Off-grid power and solar</h2>
+<div class="card">
+<ul>
+<li><b>Energy budget:</b> list each load in watts × hours/day = Wh/day. Example: radio 5 W × 8 h = 40 Wh; phone 10 Wh; lights 10 Wh → ~60 Wh/day. Add ~30% margin for losses.</li>
+<li><b>Panel sizing:</b> daily panel energy ≈ panel watts × peak sun hours × 0.75 (controller/wiring/heat losses). In Croatia, use ~3–5 peak sun hours as a planning range depending on season; double the battery capacity if winter operation matters.</li>
+<li><b>Battery:</b> lead-acid should not be discharged below ~50%; LiFePO4 can safely use ~80–90% depth of discharge and is lighter/longer-lived but needs a compatible BMS and charger.</li>
+<li><b>Controller:</b> PWM is cheap and works best when panel Vmp is close to battery voltage; MPPT extracts more from higher-voltage panels. Match controller voltage/current ratings and battery chemistry.</li>
+<li><b>Inverter:</b> for AC loads only, with idle-loss in mind. Many small loads are far more efficient on 12 V DC/USB.</li>
+<li><b>Fusing and wiring:</b> fuse at the battery positive terminal, use switches/breakers rated for DC, keep runs short, and protect outdoor connectors from water.</li>
+<li><b>Testing:</b> measure panel open-circuit voltage and battery voltage under load. A resting 12 V lead-acid reads ~12.6–12.8 V full; ~11.8–12.0 V is low. LiFePO4 12.8 V nominal (13.4–14.6 V charging range, depending on BMS).</li>
+</ul>
+<pre>Battery capacity (Ah) ≈ daily Wh * days of autonomy / (battery voltage * usable depth)
+Example: 60 Wh/day * 2 days / (12.8 V * 0.8) ≈ 12 Ah of LiFePO4 (use next size up)</pre>
+</div>
+
+<h2>Arduino, ESP32 and Raspberry Pi quick start</h2>
+<div class="card">
+<ul>
+<li><b>Power:</b> use a stable 5 V supply (USB or regulator) with enough current; ESP32 peaks can exceed 500 mA during Wi-Fi transmit. Raspberry Pi needs a good 5 V/3 A supply for Pi 4/5.</li>
+<li><b>Logic levels:</b> classic Arduino Uno is 5 V; ESP32 and Raspberry Pi GPIO are 3.3 V and not 5 V tolerant. Use level shifters or a divider when interfacing.</li>
+<li><b>GPIO limits:</b> a microcontroller pin drives LEDs/high-impedance inputs directly, not motors, relays or solenoids — use a transistor/MOSFET/relay driver with a flyback diode for coils.</li>
+<li><b>Common ground:</b> all devices sharing signals must share ground unless using isolation.</li>
+<li><b>Serial debugging:</b> 115200 baud is common for ESP32; 9600 for many Arduino sketches. On Pi, enable SSH/serial in Raspberry Pi Imager or <code>raspi-config</code> before taking it to the field.</li>
+<li><b>Offline workflow:</b> prepare libraries, board definitions, firmware binaries and documentation before leaving. Keep a known-good SD card image and USB power bank.</li>
+<li><b>Raspberry Pi as a field server:</b> set a static IP or mDNS name, disable unnecessary services, use read-only root or an image backup, and keep SSH key-only if reachable over untrusted links.</li>
+</ul>
+</div>
+
+<h2>Software-defined radio (SDR)</h2>
+<div class="card">
+<ul>
+<li><b>Hardware:</b> an RTL-SDR (receive-only, usually 24 MHz–1.7 GHz) or better SDR plus a suitable antenna and USB extension/ferrite to reduce computer noise.</li>
+<li><b>Antenna first:</b> match the antenna to the band; a simple half-wave dipole cut for the target frequency often outperforms a random long wire. Keep antenna away from noisy electronics and use coax with a common-mode choke if needed.</li>
+<li><b>Settings:</b> sample rate (2.4 MHz typical for RTL-SDR; higher uses more CPU/USB bandwidth), gain (start low and adjust to avoid overload), frequency correction (ppm), and filter bandwidth.</li>
+<li><b>Signals:</b> FM broadcast (wideband FM), airband AM, ham/utility SSB, weather satellites (APT/Meteor), pagers, ADS-B at 1090 MHz, APRS, LoRa/Meshtastic, trunked radio and digital voice modes (DMR/P25) with appropriate decoders.</li>
+<li><b>Noise:</b> use ferrite beads, a USB isolator/extension, and keep the SDR away from the Raspberry Pi/USB hub. Switch off unused monitors and chargers nearby.</li>
+<li><b>Legal:</b> receive only what is permitted in your country; do not decode private communications or retransmit without authority.</li>
+</ul>
+<p><a href="files/electronics/Software-Defined-Radio-for-Engineers.pdf">Software-Defined Radio for Engineers (PDF) →</a></p>
+</div>
+
+<h2>Field repair kit checklist</h2>
+<div class="card">
+<ul>
+<li>Multimeter with probes, spare fuse, electrical tape, heat-shrink, cable ties and zip ties.</li>
+<li>Soldering iron (12 V/butane or mains), solder, flux, brass wool, desoldering wick, tweezers and wire cutters.</li>
+<li>Assorted wire (silicone stranded), Dupont jumpers, alligator clips, DC barrel adapters, USB cables and a known-good power bank.</li>
+<li>Spare fuses, regulators (e.g. 5 V/12 V buck modules), diodes, resistors/capacitors assortment, connectors (XT60/Anderson/barrel) and crimp tool.</li>
+<li>Isopropyl alcohol, cotton swabs, hot glue, conformal coating or silicone for weatherproofing, and a notepad for wiring diagrams.</li>
+</ul>
+</div>
+
+<h2>Guides on this phone</h2>
+<div class="links">
+<a href="files/electronics/Lessons-in-Electric-Circuits-Vol1-DC.pdf"><b>Lessons in Electric Circuits — Vol 1: DC</b><span>Ohm's law, series/parallel, meters, capacitors, inductors</span></a>
+<a href="files/electronics/Lessons-in-Electric-Circuits-Vol2-AC.pdf"><b>Lessons in Electric Circuits — Vol 2: AC</b><span>AC waveforms, reactance, transformers, filters, resonance</span></a>
+<a href="files/electronics/Lessons-in-Electric-Circuits-Vol3-Semiconductors.pdf"><b>Lessons in Electric Circuits — Vol 3: Semiconductors</b><span>Diodes, transistors, op-amps, power supplies</span></a>
+<a href="files/electronics/Lessons-in-Electric-Circuits-Vol4-Digital.pdf"><b>Lessons in Electric Circuits — Vol 4: Digital</b><span>Logic, Boolean algebra, counters, memory, microcontrollers</span></a>
+<a href="files/electronics/Lessons-in-Electric-Circuits-Vol5-Reference.pdf"><b>Lessons in Electric Circuits — Vol 5: Reference</b><span>Formulas, component data, wire gauge, conversion tables</span></a>
+<a href="files/electronics/Soldering-is-Easy.pdf"><b>Soldering is Easy</b><span>Illustrated beginner soldering guide</span></a>
+<a href="files/electronics/Software-Defined-Radio-for-Engineers.pdf"><b>Software-Defined Radio for Engineers</b><span>Signals, sampling, SDR architectures and DSP</span></a>
+<a href="files/books/technical/Off-Grid-Solar-Basics.pdf"><b>Off-Grid Solar Basics</b><span>Sizing and wiring a small standalone solar system</span></a>
+<a href="wiki/"><b>Kiwix Library Search</b><span>Full-text search in the offline ZIM collections</span></a>
+</div>
+<p class="note">These guides are stored on this phone; no internet connection is required.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>IIAB · Telecom &amp; Networking Field Guide</title>
+<link rel="stylesheet" href="assets/eva-ui.css">
+</head>
+<body class="eu-shell" data-theme="modern">
+<div class="wrap">
+<a class="back" href="./">← Field Server</a>
+<nav class="toplinks" aria-label="Field guides">
+  <a href="comms.html">Comms</a><a href="telecom.html">Telecom &amp; Networking</a><a href="electronics.html">Electronics &amp; Power</a><a href="quickref.html">Quick Reference</a>
+</nav>
+<h1>Telecom &amp; Networking Field Guide</h1>
+<p class="lead">A practical offline reference for IP networks, Wi-Fi and mesh, VoIP/SIP/PBX and the radio link underneath it all. Write down your actual addressing plan before you need it.</p>
+
+<h2>IP addressing and subnets</h2>
+<div class="card">
+<table>
+<thead><tr><th>Range</th><th>CIDR</th><th>Usual use</th></tr></thead>
+<tbody>
+<tr><td>10.0.0.0 – 10.255.255.255</td><td>10.0.0.0/8</td><td>Private networks, large LANs</td></tr>
+<tr><td>172.16.0.0 – 172.31.255.255</td><td>172.16.0.0/12</td><td>Private networks, hotspot/tethering often uses 172.x</td></tr>
+<tr><td>192.168.0.0 – 192.168.255.255</td><td>192.168.0.0/16</td><td>Home and small office LANs</td></tr>
+<tr><td>100.64.0.0 – 100.127.255.255</td><td>100.64.0.0/10</td><td>Carrier-grade NAT / Tailscale</td></tr>
+<tr><td>127.0.0.0 – 127.255.255.255</td><td>127.0.0.0/8</td><td>Loopback (this device)</td></tr>
+<tr><td>169.254.0.0 – 169.254.255.255</td><td>169.254.0.0/16</td><td>Link-local / failed DHCP (APIPA)</td></tr>
+</tbody>
+</table>
+<ul>
+<li><b>CIDR:</b> /24 = 256 addresses, 254 usable hosts. /25 = 128 addresses, 126 usable. /16 = 65,536 addresses. /30 = 4 addresses, 2 usable (point-to-point links).</li>
+<li><b>Network address</b> = all host bits 0 (e.g. 192.168.1.0/24). <b>Broadcast</b> = all host bits 1 (e.g. 192.168.1.255/24). Neither is a host address.</li>
+<li><b>Default gateway</b> is the router on the same subnet; devices outside the subnet are reached through it.</li>
+<li>Pick one private subnet per site and avoid overlap with the hotspot or other networks. Example field plan: hotspot <code>172.21.42.0/24</code>, fixed nodes <code>10.20.0.0/24</code>.</li>
+</ul>
+</div>
+
+<h2>Routing, NAT and troubleshooting</h2>
+<div class="card">
+<ul>
+<li><b>Routing table</b> chooses the most specific matching route (longest prefix wins); <code>0.0.0.0/0</code> is the default route.</li>
+<li><b>NAT</b> rewrites source addresses so many private devices share one public address. It is not firewall security by itself.</li>
+<li><b>TTL/hop limit</b> stops loops; traceroute shows each hop along the path.</li>
+<li><b>ICMP:</b> ping tests reachability, but a host can block pings and still work; don't treat ping failure as proof the service is down.</li>
+<li><b>MTU/MSS:</b> VPNs and tunnels reduce usable packet size; symptoms can be “small requests work, large ones hang”.</li>
+<li><b>Layer order:</b> check link/cable/Wi-Fi association → IP/DHCP → gateway reachability → DNS → service port → application.</li>
+</ul>
+<pre>ping 192.168.1.1              # gateway reachable?
+ip -4 addr; ip route          # local addresses and routes
+traceroute 10.0.0.5           # path across hops
+ss -lntup                     # listening TCP/UDP ports
+curl -v http://host:8080/     # HTTP request details
+nc -vz host 5060              # test a single TCP port (where available)</pre>
+</div>
+
+<h2>DHCP and DNS</h2>
+<div class="card">
+<ul>
+<li><b>DHCP DORA:</b> Discover → Offer → Request → Ack. Client gets address, subnet mask, gateway, DNS servers, lease time.</li>
+<li>If a client gets <code>169.254.x.x</code>, it did not reach a DHCP server. Check Wi-Fi association, DHCP server pool, lease exhaustion, VLAN and radio link.</li>
+<li>Set a static lease or static address for repeaters, servers and radios. Keep a written list of reserved addresses.</li>
+<li><b>DNS</b> maps names to addresses. Common records: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail), NS (authoritative server), TXT (text/verification), SRV (service location), PTR (reverse).</li>
+<li>Offline networks need local names: either a local DNS server or a written hosts list / mDNS (<code>.local</code>) if your clients support it.</li>
+<li><b>Test DNS specifically:</b> <code>nslookup name server</code> or <code>dig @server name</code>. If IP works but name fails, it is DNS, not connectivity.</li>
+</ul>
+<pre># Common ports to remember
+53 DNS (UDP/TCP)   67/68 DHCP   123 NTP   80 HTTP   443 HTTPS
+22 SSH             25/587 SMTP  143/993 IMAP  5060/5061 SIP  8080 alt-HTTP
+5060 SIP signaling, 5061 SIP over TLS, RTP media usually UDP 10000-20000 (varies)</pre>
+</div>
+
+<h2>Wi-Fi, cabling and mesh</h2>
+<div class="card">
+<ul>
+<li><b>2.4 GHz</b> penetrates walls better but is slower and noisier; non-overlapping 20 MHz channels are 1, 6, 11 (US) or 1, 5, 9, 13 (Europe, varies). <b>5 GHz</b> has more channels, more speed and less range. <b>6 GHz</b> (Wi-Fi 6E) is short range and needs supported hardware.</li>
+<li><b>Channel width:</b> 20 MHz is more robust in congested areas; 40/80 MHz raises throughput but increases interference risk.</li>
+<li><b>Security:</b> use WPA2 or WPA3-Personal with a long passphrase. WEP and open networks are not secure. Hidden SSID is not a security control.</li>
+<li><b>Site survey:</b> list SSIDs and channels around you, pick clear channels, and keep backhaul/AP channels separated.</li>
+<li><b>Ethernet T568B:</b> 1 white-orange, 2 orange, 3 white-green, 4 blue, 5 white-blue, 6 green, 7 white-brown, 8 brown. Modern ports auto-MDI/X; keep both ends consistent.</li>
+<li><b>PoE:</b> passive PoE injects voltage on spare/data pairs and is not automatically compatible between vendors; 802.3af/at is negotiated. Never connect passive PoE to a non-PoE port.</li>
+<li><b>Mesh:</b> each node relays over a shared radio channel; plan line-of-sight hops, unique node names, non-overlapping channels, and keep firmware versions matching.</li>
+<li><b>Outdoor links:</b> align antennas carefully, check signal-to-noise margin, use shielded/grounded cable and drip loops, and configure a fallback/failsafe address reachable on the local Ethernet port.</li>
+</ul>
+</div>
+
+<h2>VoIP, SIP and PBX</h2>
+<div class="card">
+<ul>
+<li><b>Two channels:</b> SIP (signaling: registration, dialing, ringing, hangup) and RTP (the actual audio). Usually SIP is UDP/TCP 5060 or TLS 5061; RTP is a negotiated UDP port range (commonly 10000–20000).</li>
+<li><b>Registration:</b> each phone/ATA registers an extension (user + secret) with the PBX. The PBX maps extensions and dial plans; a trunk connects to the outside/radio side.</li>
+<li><b>Codecs:</b> G.711 (PCMU/PCMA) uses ~64 kbps per call and is widely compatible; G.729 compresses more but may need licensing; Opus is efficient and modern. Higher compression costs CPU and can degrade DTMF/fax reliability.</li>
+<li><b>Dialplan:</b> define what digits mean — internal ext (100–199), emergency, PSTN/trunk prefix, and fallback. Test every path before an event.</li>
+<li><b>NAT and firewall:</b> keep the PBX and phones on the same local network or use a VPN; avoid exposing SIP to the open internet. Disable anonymous/guest calling unless required.</li>
+<li><b>Echo and audio:</b> check speakerphones, gain levels, jitter, packet loss and Wi-Fi roaming. Wired Ethernet is best for fixed phones; QoS on the PBX/Wi-Fi helps.</li>
+<li><b>Radio over IP:</b> an ATA or radio gateway bridges a radio's audio/PTT to SIP. Use it to connect a VHF/UHF radio, dispatch desk or PA over the LAN.</li>
+<li><b>Simple field setup:</b> PBX on a laptop or Raspberry Pi (e.g. Asterisk/FreePBX), SIP phones or softphones on the LAN, an ATA for analog phones, and a UPS/power bank. Write down extension numbers, IP addresses and the admin password offline.</li>
+</ul>
+<p><a href="files/networking/Asterisk-Future-of-Telephony.pdf">Asterisk: The Future of Telephony (PDF, 600+ pages) →</a></p>
+</div>
+
+<h2>Radio fundamentals</h2>
+<div class="card">
+<ul>
+<li><b>Wavelength:</b> λ (metres) = 300 / frequency (MHz). 144 MHz ≈ 2.08 m; 433 MHz ≈ 0.69 m; 2.4 GHz ≈ 12.5 cm. Antenna elements are built from fractions of wavelength.</li>
+<li><b>Bands:</b> HF (3–30 MHz) bounces off the ionosphere for long range; VHF (30–300 MHz) is mostly line-of-sight; UHF (300 MHz–3 GHz) is shorter range, smaller antennas, more penetration of buildings/foliage at higher loss.</li>
+<li><b>Modulation:</b> AM amplitude, FM frequency; SSB (LSB below 10 MHz, USB above) is efficient voice for HF; digital modes (e.g. LoRa/Meshtastic, APRS, FT8) trade speed for robustness — LoRa spreads a narrow signal wide to work below the noise floor.</li>
+<li><b>Link budget:</b> received power = transmit power + antenna gains − cable/connector losses − free-space path loss. Every 6 dB gain doubles distance in free space; every 6 dB extra loss halves it. Use dBm for absolute power and dB for relative changes.</li>
+<li><b>Practical rule:</b> antenna height, clear line of sight and good coax beat raw transmitter power. Keep the first Fresnel zone clear for links at range.</li>
+<li><b>Polarization:</b> match both ends; vertical is common for local voice and repeaters. Mismatched polarization can cost 20+ dB.</li>
+<li><b>Simplex vs repeater:</b> simplex uses one frequency; a repeater receives on one frequency and transmits on another from a high site. Program frequency, offset and CTCSS/tone.</li>
+<li><b>Regulation:</b> emit only on frequencies and power your licence/service permits. In Europe PMR446 is licence-free; amateur bands require a licence; emergency calls on any band should be genuine emergencies.</li>
+<li><b>RF safety:</b> do not stand directly against high-power antennas, especially at VHF/UHF; avoid transmitting with a disconnected/damaged antenna.</li>
+</ul>
+</div>
+
+<h2>Guides on this phone</h2>
+<div class="links">
+<a href="files/networking/Wireless-Networking-in-the-Developing-World.pdf"><b>Wireless Networking in the Developing World (3rd ed.)</b><span>Radio physics, antennas, Wi-Fi, mesh, security, off-grid power and deployment</span></a>
+<a href="files/networking/Computer-Networking-Principles-Protocols-Practice.pdf"><b>Computer Networking: Principles, Protocols and Practice</b><span>Ethernet, IP, routing, TCP, DNS and applications</span></a>
+<a href="files/networking/Asterisk-Future-of-Telephony.pdf"><b>Asterisk: The Future of Telephony</b><span>Open-source VoIP/SIP PBX: extensions, dialplan, trunks, codecs</span></a>
+<a href="files/networking/rfcs/rfc791-ip.txt"><b>RFC 791 — IPv4</b><span>Packet format, addressing, fragmentation</span></a>
+<a href="files/networking/rfcs/rfc793-tcp.txt"><b>RFC 793 — TCP</b><span>Reliable transport, ports, handshake</span></a>
+<a href="files/networking/rfcs/rfc1035-dns.txt"><b>RFC 1035 — DNS</b><span>Name resolution protocol</span></a>
+<a href="files/networking/rfcs/rfc1918-private-ip.txt"><b>RFC 1918 — Private IP</b><span>Why 10/8, 172.16/12 and 192.168/16 are private</span></a>
+<a href="files/networking/rfcs/rfc2131-dhcp.txt"><b>RFC 2131 — DHCP</b><span>Dynamic address leases</span></a>
+<a href="files/networking/rfcs/rfc826-arp.txt"><b>RFC 826 — ARP</b><span>IP-to-MAC address resolution</span></a>
+<a href="files/comms/Antenna-Handbook-MCRP-3-40.3C.pdf"><b>Antenna Handbook (MCRP 3-40.3C)</b><span>Practical antennas, feed lines and propagation</span></a>
+<a href="wiki/"><b>Kiwix Library Search</b><span>Full-text search in the offline ZIM collections</span></a>
+</div>
+<p class="note">These guides are stored on this phone; no internet connection is required.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>IIAB · Field Server</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="assets/eva-ui.css">
+</head>
+<body class="eu-shell" data-theme="modern">
+<header class="eu-top">
+  <div class="eu-topin">
+    <a class="eu-brand" href="./" aria-label="IIAB Field Server home">
+      <img src="icon.svg" alt=""><span>IIAB Field</span><small>// node 01</small>
+    </a>
+    <nav class="eu-nav" aria-label="Quick navigation">
+      <a href="/" aria-current="page">Home</a>
+      <a href="/wiki/">Wiki</a>
+      <a href="/files/">Files</a>
+      <a href="/maps/">Maps</a>
+      <a href="/messages/">Messages</a>
+      <a href="/comms.html">Comms</a>
+      <a href="/telecom.html">Telecom</a>
+      <a href="/electronics.html">Electronics</a>
+      <a href="/quickref.html">Quick Ref</a>
+    </nav>
+  </div>
+</header>
+
+<main class="eu-wrap">
+  <section class="eu-hero">
+    <div class="eu-hero-meta">
+      <p class="eu-eyebrow">Offline field server · curated library</p>
+      <span class="eu-sync-plate" id="hero-plate" data-tone="neutral">CHECKING</span>
+    </div>
+    <h1 class="eu-h1">What do you need?</h1>
+    <p class="eu-lead">A small, curated library for field comms, networking, electronics and emergency reference. Everything here is stored on this phone.</p>
+    <div class="eu-searchwrap">
+      <form class="eu-input-group" id="searchform" role="search" autocomplete="off">
+        <span class="lead-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
+        <input class="eu-input" id="q" type="search" placeholder="Search: radio, solar, first aid, DNS…" aria-label="Search the offline library" autocomplete="off" spellcheck="false">
+        <kbd class="eu-kbd" aria-hidden="true">/</kbd>
+        <button type="button" class="eu-input-clear" id="clear" aria-label="Clear search">clear ×</button>
+      </form>
+      <div class="eu-chips" aria-label="Suggested searches">
+        <button type="button" class="eu-toggle" data-q="meshtastic">Meshtastic</button>
+        <button type="button" class="eu-toggle" data-q="antenna">Antennas</button>
+        <button type="button" class="eu-toggle" data-q="solar">Solar</button>
+        <button type="button" class="eu-toggle" data-q="soldering">Soldering</button>
+        <button type="button" class="eu-toggle" data-q="first aid">First aid</button>
+        <button type="button" class="eu-toggle" data-q="dns">DNS</button>
+        <button type="button" class="eu-toggle" data-q="sip">VoIP / SIP</button>
+        <button type="button" class="eu-toggle" data-q="map">Maps</button>
+      </div>
+      <p class="eu-searchhint">Search finds documents by title, topic and tag. For full-text search inside ZIM books, <a href="/wiki/">open Kiwix search →</a> · <a href="/library.html">browse full catalog →</a></p>
+    </div>
+  </section>
+
+  <div class="eu-dir-grid eu-mt" aria-label="Direct entry points">
+    <a class="eu-dir-card" href="/wiki/">
+      <span class="k">01 / ZIM</span>
+      <strong>Wiki</strong>
+      <span>Full-text search inside the offline survival and field collections.</span>
+      <span class="go">Open →</span>
+    </a>
+    <a class="eu-dir-card" href="/files/">
+      <span class="k">02 / READ-ONLY</span>
+      <strong>Files</strong>
+      <span>Curated PDF manuals, RFCs and electronics references on the shelf.</span>
+      <span class="go">Open →</span>
+    </a>
+    <a class="eu-dir-card" href="/maps/">
+      <span class="k">03 / VECTOR</span>
+      <strong>Maps</strong>
+      <span>Offline street and terrain maps served from this device.</span>
+      <span class="go">Open →</span>
+    </a>
+    <a class="eu-dir-card" href="/messages/">
+      <span class="k">04 / LOCAL</span>
+      <strong>Messages</strong>
+      <span>Shared text noticeboard for everyone connected to this hotspot.</span>
+      <span class="go">Open →</span>
+    </a>
+  </div>
+
+  <section id="results" class="hidden" aria-live="polite">
+    <div class="eu-section-head">
+      <h2><span class="idx">SEARCH</span><span id="results-title">Results</span></h2>
+      <span class="eu-badge" id="results-count"></span>
+    </div>
+    <div class="eu-grid" id="results-grid"></div>
+    <div class="eu-empty eu-mt" id="noresult">No matching resource. Try a shorter word, or search inside the <a href="/wiki/">Kiwix library</a> and <a href="/files/">Files</a>.</div>
+  </section>
+
+  <section id="browse">
+    <div id="cats"></div>
+  </section>
+
+  <section class="eu-sync" id="system" aria-label="System status">
+    <div class="eu-sync-head">
+      <div class="eu-sync-source">
+        <span class="eu-sync-title">System status</span>
+        <span class="eu-sync-meta">IIAB FIELD NODE · ROOTLESS STACK</span>
+      </div>
+      <div class="eu-sync-plate" id="sys-plate" data-tone="neutral" role="status" aria-live="polite">CONNECTING</div>
+    </div>
+    <div class="eu-sync-readouts">
+      <div class="eu-sync-ro" id="ro-hotspot" data-tone="warn">
+        <span class="eu-sync-ro-k">Hotspot address</span>
+        <span class="eu-sync-ro-v"><b id="m-hotspot">—</b><small id="m-hotspot-port"></small></span>
+        <span class="eu-sync-ro-sub" id="m-hotspot-sub">CHECKING…</span>
+      </div>
+      <div class="eu-sync-ro" id="ro-wifi">
+        <span class="eu-sync-ro-k">LAN address</span>
+        <span class="eu-sync-ro-v"><b id="m-wifi">—</b><small id="m-wifi-port"></small></span>
+        <span class="eu-sync-ro-sub" id="m-wifi-sub">CHECKING…</span>
+      </div>
+      <div class="eu-sync-ro">
+        <span class="eu-sync-ro-k">Resources staged</span>
+        <span class="eu-sync-ro-v"><b id="m-content">0</b><small>ITEMS</small></span>
+        <span class="eu-sync-ro-sub" id="m-content-sub">6 ZIM · 0 FILES · 0 MAPS</span>
+      </div>
+      <div class="eu-sync-ro">
+        <span class="eu-sync-ro-k">Server build</span>
+        <span class="eu-sync-ro-v"><b id="m-version">—</b></span>
+        <span class="eu-sync-ro-sub">ROOTLESS · READ-ONLY FILES</span>
+      </div>
+    </div>
+    <div class="eu-sync-body">
+      <div class="eu-prog-head">
+        <span class="eu-field-label">Device storage used</span>
+        <span class="val" id="storage-val">—</span>
+      </div>
+      <div class="eu-prog-track"><i class="eu-prog-fill" id="storage-bar"></i></div>
+      <div class="eu-alert eu-mt" id="hotspot-alert" data-variant="nominal">
+        <div class="eu-alert-rail"></div>
+        <div class="eu-alert-body">
+          <p class="eu-alert-title" id="hotspot-alert-title">Checking hotspot</p>
+          <p class="eu-alert-desc" id="hotspot-alert-desc">Reading the local node status.</p>
+        </div>
+      </div>
+      <div class="eu-sync-foot">
+        <div class="eu-services" id="services"></div>
+        <div class="eu-security" id="security">LOCAL NETWORKS ONLY · RATE LIMITED · READ-ONLY FILES</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="eu-foot">
+    <span>IIAB FIELD SERVER · ROOTLESS OFFLINE STACK · JOIN HOTSPOT IIAB-FIELD, THEN OPEN http://&lt;HOTSPOT-IP&gt;:8080/</span>
+    <span><a href="/library.html">FULL CATALOG</a> · <a href="/quickref.html">FIELD MANUAL</a> · <a href="/messages/">BOARD</a></span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var catalog=null, q=document.getElementById('q'), clearBtn=document.getElementById('clear');
+  var results=document.getElementById('results'), resultsGrid=document.getElementById('results-grid');
+  var resultsTitle=document.getElementById('results-title'), resultsCount=document.getElementById('results-count');
+  var noresult=document.getElementById('noresult'), catsEl=document.getElementById('cats'), browse=document.getElementById('browse');
+  var CAT_NAMES={};
+  function $(id){return document.getElementById(id);}
+  function esc(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML;}
+  function fmtSize(n){
+    if(!n) return '';
+    if(n<1024) return n+' B';
+    var u=['KB','MB','GB','TB'], i=0; n=n/1024;
+    while(n>=1024&&i<u.length-1){n/=1024;i++;}
+    return (n>=10?Math.round(n):Math.round(n*10)/10)+' '+u[i];
+  }
+  var TYPE_LABEL={guide:'Guide',pdf:'PDF',zim:'ZIM',rfc:'RFC',map:'Map',tool:'Tool',wiki:'Wiki',file:'File'};
+  function typeLabel(t){return TYPE_LABEL[(t||'').toLowerCase()]||String(t||'file').toUpperCase();}
+  function itemCard(it){
+    var badges='<span class="eu-badge t">'+esc(typeLabel(it.type))+'</span>';
+    if(it.size) badges+='<span class="eu-badge badge-size">'+esc(fmtSize(it.size))+'</span>';
+    if(it.category&&CAT_NAMES[it.category]) badges+='<span class="eu-badge badge-size">'+esc(CAT_NAMES[it.category])+'</span>';
+    var tags=(it.tags||[]).slice(0,4).map(function(t){return '#'+t;}).join(' ');
+    var d=document.createElement('a');
+    d.className='item'; d.href=it.url||'/';
+    d.innerHTML='<div class="badges">'+badges+'</div>'+
+      '<h3>'+esc(it.title)+'</h3>'+
+      '<p>'+esc(it.desc||'')+'</p>'+
+      '<div class="go"><span>'+esc(tags)+'</span><span class="open">Open →</span></div>';
+    return d;
+  }
+  function renderBrowse(){
+    if(!catalog) return;
+    var cats=catalog.categories||[], items=catalog.items||[];
+    var html='';
+    cats.forEach(function(c,i){
+      CAT_NAMES[c.id]=c.name;
+      var list=items.filter(function(it){return it.category===c.id;});
+      if(!list.length) return;
+      var idx=('0'+(i+1)).slice(-2);
+      html+='<div class="eu-section-head"><div><h2><span class="idx">CATEGORY '+idx+'</span>'+esc(c.name)+'</h2><p>'+esc(c.blurb||'')+'</p></div>'+
+            '<a class="eu-guide-link" href="'+esc(c.guide||'#')+'">Open field guide →</a></div>'+
+            '<div class="eu-grid" data-cat="'+esc(c.id)+'"></div>';
+    });
+    catsEl.innerHTML=html;
+    cats.forEach(function(c){
+      var host=catsEl.querySelector('[data-cat="'+String(c.id).replace(/[^a-zA-Z0-9_-]/g,'')+'"]');
+      if(!host) return;
+      var list=items.filter(function(it){return it.category===c.id;});
+      var limit=6;
+      list.forEach(function(it,idx){
+        var card=itemCard(it);
+        if(idx>=limit) card.classList.add('extra');
+        host.appendChild(card);
+      });
+      if(list.length>limit){
+        var btn=document.createElement('button');
+        btn.type='button'; btn.className='eu-btn eu-more';
+        btn.textContent='Show all '+list.length+' in '+c.name;
+        btn.addEventListener('click',function(){
+          var extras=host.querySelectorAll('.item.extra');
+          var open=extras.length&&extras[0].classList.contains('open');
+          Array.prototype.forEach.call(extras,function(el){el.classList.toggle('open',!open);});
+          btn.textContent=open?('Show all '+list.length+' in '+c.name):'Show fewer';
+        });
+        host.parentNode.insertBefore(btn,host.nextSibling);
+      }
+    });
+  }
+  function haystack(it){
+    return [it.title,it.desc,it.category,(CAT_NAMES[it.category]||''),(it.tags||[]).join(' '),it.type].join(' ').toLowerCase();
+  }
+  function search(term){
+    term=(term||'').trim().toLowerCase();
+    clearBtn.classList.toggle('on',!!term);
+    if(!term){
+      results.classList.add('hidden'); browse.classList.remove('hidden');
+      return;
+    }
+    browse.classList.add('hidden'); results.classList.remove('hidden');
+    var terms=term.split(/\s+/).filter(Boolean), items=(catalog&&catalog.items)||[];
+    var hits=items.filter(function(it){
+      var h=haystack(it);
+      return terms.every(function(t){return h.indexOf(t)>-1;});
+    });
+    hits.sort(function(a,b){
+      var at=(a.title||'').toLowerCase().indexOf(terms[0])>-1?0:1;
+      var bt=(b.title||'').toLowerCase().indexOf(terms[0])>-1?0:1;
+      if(at!==bt) return at-bt;
+      return (a.order||999)-(b.order||999)||String(a.title).localeCompare(String(b.title));
+    });
+    resultsTitle.textContent='Results for “'+term+'”';
+    resultsCount.textContent=hits.length+' resource'+(hits.length===1?'':'s');
+    resultsGrid.innerHTML='';
+    hits.forEach(function(it){resultsGrid.appendChild(itemCard(it));});
+    noresult.classList.toggle('hidden',hits.length>0);
+  }
+  function setPlate(el,tone,label){el.dataset.tone=tone;el.textContent=label;}
+  function status(s){
+    var hot=s.hotspot||{}, wifi=s.wifi||{}, c=s.content||{}, sv=s.services||{};
+    var active=!!hot.ip;
+    var total=(c.zim||0)+(c.files||0)+(c.maps||0);
+    $('m-hotspot').textContent=active?hot.ip:'OFFLINE';
+    $('m-hotspot-port').textContent=active?':8080':'';
+    $('m-hotspot-sub').textContent=active?(((hot.iface||'ap').toUpperCase())+' · JOIN IIAB-FIELD'):'ENABLE HOTSPOT ON HOST';
+    $('ro-hotspot').dataset.tone=active?'ok':'warn';
+    $('hero-plate').textContent=active?'HOTSPOT ONLINE':'HOTSPOT OFF';
+    $('hero-plate').dataset.tone=active?'ok':'warn';
+
+    $('m-wifi').textContent=wifi.ip||'NONE';
+    $('m-wifi-port').textContent=wifi.ip?':8080':'';
+    $('m-wifi-sub').textContent=wifi.ip?(((wifi.iface||'wlan').toUpperCase())+' · LAN'):'NO LAN ADDRESS';
+
+    $('m-content').textContent=total;
+    $('m-content-sub').textContent=(c.zim||0)+' ZIM · '+(c.files||0)+' FILES · '+(c.maps||0)+' MAPS';
+    $('m-version').textContent=(s.version||'?').replace('2026.12.21-field','2026.12.21');
+
+    var st=s.storage||{}, t=st.total_kb||0, u=st.used_kb||0;
+    var pct=t?Math.min(100,u/t*100):0;
+    $('storage-bar').style.width=pct+'%';
+    $('storage-val').textContent=t?(pct.toFixed(1)+'% · '+fmtSize(u*1024)+' / '+fmtSize(t*1024)):'—';
+
+    var keys=['nginx','kiwix','messages'], html='', up=0;
+    keys.forEach(function(k){
+      var ok=sv[k]==='RUNNING'; if(ok) up++;
+      html+='<span><i class="'+(ok?'on':'bad')+'"></i>'+k+'</span>';
+    });
+    html+='<span><i class="'+(up===keys.length?'on':'bad')+'"></i>'+(up===keys.length?'all services up':'degraded')+'</span>';
+    $('services').innerHTML=html;
+    setPlate($('sys-plate'),up===keys.length?'ok':'alert',up===keys.length?'ONLINE':'DEGRADED');
+
+    var alert=$('hotspot-alert');
+    if(active){
+      alert.dataset.variant='nominal';
+      $('hotspot-alert-title').textContent='Hotspot ready';
+      $('hotspot-alert-desc').textContent='Join Wi-Fi IIAB-Field, then open http://'+hot.ip+':8080/ on a client phone. In the IIAB app, tap ⚙ and set the same server address.';
+    }else{
+      alert.dataset.variant='warn';
+      $('hotspot-alert-title').textContent='Hotspot not active on host';
+      $('hotspot-alert-desc').textContent='On the host phone, turn off Wi-Fi and mobile data, then enable Wi-Fi hotspot in Android settings. The hotspot address appears here once it is up.';
+    }
+  }
+  function loadStatus(){
+    fetch('status.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(status)
+      .catch(function(){$('services').textContent='status unavailable';setPlate($('sys-plate'),'alert','NO STATUS');});
+  }
+  fetch('catalog.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(data){
+    catalog=data;
+    (data.categories||[]).forEach(function(c){CAT_NAMES[c.id]=c.name;});
+    renderBrowse();
+    if(q.value.trim()) search(q.value);
+    if(/[?&]focus=search(?:&|$)/.test(location.search)){try{q.focus();q.scrollIntoView({block:'center'});}catch(e){q.focus();}}
+  }).catch(function(){
+    catsEl.innerHTML='<div class="eu-empty" style="display:block">Library catalog is still loading. Use the quick navigation above, or open <a href="/wiki/">Wiki</a>, <a href="/files/">Files</a>, <a href="/maps/">Maps</a> or <a href="/messages/">Messages</a>.</div>';
+  });
+  q.addEventListener('input',function(){search(q.value);});
+  document.getElementById('searchform').addEventListener('submit',function(e){e.preventDefault();search(q.value);});
+  clearBtn.addEventListener('click',function(){q.value='';search('');q.focus();});
+  Array.prototype.forEach.call(document.querySelectorAll('.eu-chips button'),function(b){
+    b.addEventListener('click',function(){q.value=b.getAttribute('data-q')||'';search(q.value);q.focus();window.scrollTo({top:results.offsetTop-70,behavior:'smooth'});});
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='/'&&document.activeElement!==q&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){e.preventDefault();q.focus();}
+    if(e.key==='Escape'&&document.activeElement===q){q.value='';search('');q.blur();}
+  });
+  loadStatus(); setInterval(loadStatus,15000);
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+})();
+</script>
+</body>
+</html>
